@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Werft</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Werft">
+<meta name="theme-color" content="#1b1f21">
+<meta name="claude:search" content="Werft: ein 3D-Baukasten für die Zielschiffe und das eigene U-Boot (Typ VII) der U-Boot-Companion-App. Schiffe lassen sich als Datei teilen und importieren. Man zieht den Rumpf in Länge und Form, setzt Aufbauten, Brücke, Masten, Schornsteine, Ladebäume, Rettungsboote und Geschütze per Finger ein, legt ein Foto als Hilfslinie darunter und lässt Claude einzelne Details ändern. Ein Übersichtsblatt zeigt alle Schiffsprofile im Größenvergleich, ähnlich einem Erkennungsbuch.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#e4e7e8,#14181a);--pan:light-dark(#f4f5f5,#1d2326);--pan2:light-dark(#dde1e3,#262d31);--ink:light-dark(#1b2124,#e8ebec);--mute:light-dark(#5b666c,#9aa6ac);
+ --line:light-dark(#c3cacd,#343d42);--acc:#d4471f;--acc2:light-dark(#fbe3da,#4a2116);--hull:#23292c;
+ --sky:linear-gradient(180deg,light-dark(#b9c9d1,#1c2a33) 0%,light-dark(#dfe6e8,#2b3a42) 58%,light-dark(#9fb0b8,#17232a) 58.2%,light-dark(#6f8792,#0f1a20) 100%);
+ --paper:light-dark(#eef0ee,#1a2024);
+ --st:env(safe-area-inset-top);--sl:env(safe-area-inset-left);--sr:env(safe-area-inset-right);--sb:env(safe-area-inset-bottom)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Barlow,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3,.cond{font-family:"Barlow Condensed",Barlow,sans-serif}
+#app{position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr);padding:var(--st) var(--sr) 0 var(--sl)}
+#top{display:flex;align-items:center;gap:6px;padding:6px 8px;background:var(--hull);color:#eef1f2;overflow-x:auto;scrollbar-width:none}
+#top::-webkit-scrollbar{display:none}
+#top .brand{font:700 20px/1 "Barlow Condensed";letter-spacing:.02em;padding:0 6px 0 2px;color:#fff;display:flex;align-items:center;gap:6px;flex:none}
+#top .brand i{width:10px;height:22px;background:var(--acc);display:block;border-radius:2px}
+.tb{flex:none;min-height:36px;min-width:36px;padding:0 10px;border:1px solid #4a5458;background:#2f373b;color:#eef1f2;border-radius:8px;display:inline-flex;align-items:center;gap:6px;font:600 15px/1 "Barlow Condensed";letter-spacing:.02em}
+.tb:hover{background:#3a4448}.tb[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.tb:disabled{opacity:.4;cursor:default}
+.tb svg{width:18px;height:18px;flex:none}
+.seg{display:inline-flex;flex:none;border:1px solid #4a5458;border-radius:8px;overflow:hidden}
+.seg .tb{border:0;border-radius:0;border-right:1px solid #4a5458}.seg .tb:last-child{border-right:0}
+#prof{max-width:220px}#prof span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#save{flex:none;font:500 13px/1.1 Barlow;color:#b9c3c7;padding:0 4px;white-space:nowrap;display:flex;align-items:center;gap:6px}
+#save b{width:8px;height:8px;border-radius:50%;background:#7f8b90;display:block}
+#save.ok b{background:#5fb36a}#save.busy b{background:#e0b341}#save.err b{background:var(--acc)}
+.sp{flex:1 0 4px}
+#yard{display:grid;grid-template-columns:72px minmax(0,1fr) 250px;min-height:0}
+#pal{background:var(--pan);border-right:1px solid var(--line);overflow-y:auto;padding:6px 5px calc(6px + var(--sb));display:flex;flex-direction:column;gap:4px}
+.pb{border:1px solid transparent;background:none;border-radius:8px;padding:5px 2px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font:600 12px/1.05 "Barlow Condensed";color:var(--ink);text-align:center;touch-action:manipulation}
+.pb svg{width:44px;height:24px}
+.pb:hover{background:var(--pan2)}.pb:active{background:var(--acc2);border-color:var(--acc)}
+.pal-h{font:600 11px/1 "Barlow Condensed";color:var(--mute);text-align:center;margin:6px 0 2px;letter-spacing:.04em}
+#stage{position:relative;min-height:0;background:var(--sky);overflow:hidden}
+#stage.flat{background:var(--paper)}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#hint{position:absolute;left:10px;bottom:calc(10px + var(--sb));right:10px;pointer-events:none;font:500 13px/1.3 Barlow;color:light-dark(#22303a,#cfd8dc);text-shadow:0 1px 0 light-dark(#ffffff88,#00000088)}
+#toast{position:absolute;left:50%;top:64px;transform:translateX(-50%);background:var(--hull);color:#fff;padding:7px 12px;border-radius:8px;font:600 14px/1.2 "Barlow Condensed";opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%;text-align:center}
+#toast.on{opacity:1}
+#fab{position:absolute;left:10px;top:10px;z-index:3}#fab2{position:absolute;right:10px;top:10px;z-index:3}#fab2 button{background:var(--acc)}
+#fab button,#fab2 button{min-height:44px;padding:0 14px 0 10px;border-radius:22px;border:0;background:var(--hull);color:#fff;font:600 16px/1 "Barlow Condensed";display:flex;align-items:center;gap:6px;box-shadow:0 3px 12px #0004}
+#fab button svg,#fab2 button svg{width:20px;height:20px}#fab button:disabled{opacity:.35}
+#dlg{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+#dlg.on{display:flex}
+#dlg .box{background:var(--pan);border-radius:14px;padding:16px;width:min(420px,100%);box-shadow:0 20px 60px #0006}
+#dlg h3{margin:0 0 4px;font-size:22px}#dlg p{margin:0 0 10px;color:var(--mute)}
+#prev{position:absolute;left:10px;right:10px;bottom:calc(10px + var(--sb));background:var(--hull);color:#eef1f2;border-radius:12px;padding:10px 12px;display:none;gap:10px;align-items:center;flex-wrap:wrap;box-shadow:0 6px 24px #0005;border-left:6px solid var(--acc)}
+#prev.on{display:flex}
+#prev p{margin:0;flex:1 1 220px;font-size:15px}
+#prev .tb{background:#3a4448}#prev .tb.go{background:var(--acc);border-color:var(--acc)}
+#insp{background:var(--pan);border-left:1px solid var(--line);overflow-y:auto;padding:10px 12px calc(14px + var(--sb))}
+#insp h2{margin:0 0 2px;font-size:22px;line-height:1.05}
+#insp .sub{color:var(--mute);font-size:13px;margin:0 0 10px}
+.row{margin:9px 0}
+.row label,.lab{display:flex;justify-content:space-between;gap:8px;font:600 14px/1.2 "Barlow Condensed";letter-spacing:.01em}
+.row label output{font:500 14px/1.2 Barlow;color:var(--mute);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:30px;accent-color:var(--acc);margin:0}
+input[type=text],textarea,select{width:100%;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+textarea{resize:vertical}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.bt{min-height:40px;padding:0 12px;border:1px solid var(--line);background:var(--bg);border-radius:8px;font:600 15px/1 "Barlow Condensed";display:inline-flex;align-items:center;gap:6px}
+.bt:hover{border-color:var(--mute)}.bt.go{background:var(--acc);border-color:var(--acc);color:#fff}.bt.warn{color:var(--acc);border-color:var(--acc)}
+.bt[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bt.s{min-height:36px;padding:0 9px;font-size:14px}
+.sw{display:flex;gap:6px;flex-wrap:wrap}
+.sw button{width:34px;height:34px;border-radius:50%;border:2px solid var(--line)}
+.sw button[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:14px;margin:8px 0}
+.kv dt{color:var(--mute)}.kv dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+hr{border:0;border-top:1px solid var(--line);margin:12px 0}
+.note{font-size:13px;color:var(--mute);margin:6px 0}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+/* Panels */
+.panel{position:absolute;top:10px;right:10px;width:min(380px,calc(100% - 20px));max-height:calc(100% - 20px);overflow:auto;background:var(--pan);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 40px #0004;padding:12px 14px;display:none;z-index:5}
+.panel.on{display:block}
+.panel h3{margin:0 0 6px;font-size:21px;display:flex;justify-content:space-between;align-items:center}
+.x{border:0;background:none;font-size:26px;line-height:1;width:40px;height:40px;border-radius:8px;color:var(--mute)}
+.x:hover{background:var(--pan2)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chips button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 11px;font-size:14px;min-height:34px}
+#aiOut{font-size:15px;margin:8px 0 0;min-height:1.4em}
+#aiOut.err{color:var(--acc)}
+.li{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:8px 6px;border-radius:10px;border:1px solid transparent;width:100%;text-align:left;background:none}
+.li:hover{background:var(--pan2)}.li.cur{border-color:var(--acc)}
+.li img{width:44px;height:22px;object-fit:contain}
+.li small{display:block;color:var(--mute);font-size:12.5px}
+.tag{font:600 12px/1 "Barlow Condensed";padding:4px 7px;border-radius:5px;background:var(--pan2);color:var(--mute);white-space:nowrap}
+.tag.ok{background:#2f7a3c;color:#fff}
+/* Overview sheet */
+#sheet{position:fixed;inset:0;background:var(--bg);overflow:auto;display:none;z-index:20;padding:var(--st) var(--sr) var(--sb) var(--sl)}
+#sheet.on{display:block}
+#sheet header{position:sticky;top:0;z-index:2;background:var(--hull);color:#fff;display:flex;gap:8px;align-items:center;padding:8px 12px}
+#sheet header h1{margin:0;font-size:24px;flex:1}
+.shw{max-width:1240px;margin:0 auto;padding:16px}
+.shw h2{font-size:26px;margin:18px 0 4px;line-height:1.05}
+.shw .lead{color:var(--mute);margin:0 0 12px;max-width:70ch}
+#cmp{max-width:1000px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.cr{display:grid;grid-template-columns:120px minmax(0,1fr);align-items:center;gap:10px;border-bottom:1px dashed var(--line);padding:2px 0}
+.cr:last-child{border-bottom:0}
+.cr b{font:600 16px/1.1 "Barlow Condensed"}.cr small{display:block;color:var(--mute);font-size:12px}
+.cr .pic{position:relative}
+.cr img{width:100%;display:block}
+.cr .wl{position:absolute;left:0;right:0;height:1px;background:light-dark(#3d6f86,#6aa3bb)}
+.scale{display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px;margin-top:6px;font-size:12px;color:var(--mute)}
+.scale .bar{position:relative;height:16px;border-top:2px solid var(--ink)}
+.scale .bar i{position:absolute;top:-6px;width:2px;height:8px;background:var(--ink)}
+.scale .bar span{position:absolute;top:4px;transform:translateX(-50%)}
+#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
+.card{background:var(--pan);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.card .im{background:var(--sky);aspect-ratio:3/1;display:flex;align-items:center}
+.card .im img{width:100%;display:block}
+.card .bd{padding:10px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.card h3{margin:0;font-size:22px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.card .kv{margin:2px 0}
+.card .parts{font-size:13px;color:var(--mute)}
+.fmt{font-size:13px;color:var(--mute)}
+.fmt code{font-size:12.5px}
+@media (max-width:760px) and (orientation:portrait){
+ #yard{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto minmax(120px,36vh)}
+ #stage{grid-row:1}#insp{grid-row:3}
+ #pal{grid-row:2;flex-direction:row;overflow-x:auto;overflow-y:hidden;border-right:0;border-top:1px solid var(--line);padding:4px}
+ .pb{flex:none;width:64px}.pal-h{display:none}
+ #insp{border-left:0;border-top:1px solid var(--line)}
+}
+@media (max-height:460px) and (orientation:landscape){
+ #yard{grid-template-columns:66px minmax(0,1fr) 228px}
+ .tb{min-height:34px;padding:0 8px}
+ #top{padding:4px 6px}
+ .tb .l{display:none}
+ #insp{padding:8px 10px}
+ .row{margin:5px 0}
+ #insp h2{font-size:20px}
+}
+@media (max-width:1000px){.tb .l2{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+ <div id="top">
+  <div class="brand"><i></i>Werft</div>
+  <button class="tb" id="prof" title="Schiffe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Frachter</span></button>
+  <div class="seg" role="group" aria-label="Ansicht">
+   <button class="tb" data-v="3d" aria-pressed="true">3D</button>
+   <button class="tb" data-v="side" aria-pressed="false">Seite</button>
+   <button class="tb" data-v="top" aria-pressed="false">Oben</button>
+  </div>
+  <button class="tb" id="undo" title="Rückgängig"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+  <button class="tb" id="redo" title="Wiederholen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
+  <button class="tb" id="bSave" title="Schiff speichern"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3h11l4 4v14H4V3z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/></svg><span class="l">Speichern</span></button>
+  <button class="tb" id="bSaveAs" title="Als neues Schiff speichern"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3h9l4 4v5M4 3v18h8"/><path d="M18 15v6M15 18h6"/></svg><span class="l">Speichern als</span></button>
+  <button class="tb" id="bPhoto" aria-pressed="false" title="Foto als Hilfslinie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg><span class="l">Foto</span></button>
+  <button class="tb" id="bAI" aria-pressed="false" title="Claude in der Werft"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></svg><span class="l">Claude</span></button>
+  <button class="tb" id="bSheet" title="Übersichtsblatt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18"/></svg><span class="l">Übersicht</span></button>
+  <button class="tb" id="bData" aria-pressed="false" title="Teilen und Importieren"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg><span class="l l2">Teilen</span></button>
+  <span class="sp"></span>
+  <div id="save"><b></b><span>Vorlage</span></div>
+ </div>
+ <div id="yard">
+  <nav id="pal" aria-label="Bauteile"></nav>
+  <div id="stage">
+   <canvas id="cv"></canvas>
+   <div id="hint">Teil antippen und mit dem Finger ziehen. Freie Fläche ziehen dreht die Ansicht, zwei Finger zoomen.</div>
+   <div id="toast"></div>
+   <div id="fab"><button id="fUndo" aria-label="Rückgängig"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Rückgängig</button></div>
+   <div id="fab2"><button id="fSave" aria-label="Speichern"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 3h11l4 4v14H4V3z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/></svg>Speichern</button></div>
+   <div id="prev"><p id="prevT"></p><button class="tb" id="prevNo">Verwerfen</button><button class="tb go" id="prevOk">Übernehmen</button></div>
+
+   <div class="panel" id="pAI">
+    <h3>Claude in der Werft <button class="x" data-close="pAI" aria-label="Schließen">×</button></h3>
+    <div class="note">Sag, was am Schiff anders werden soll. Claude ändert nur dieses Detail und zeigt es dir als Vorschau.</div>
+    <textarea id="aiIn" rows="3" placeholder="z. B. Bau ihm eine Kanone auf den Bug"></textarea>
+    <div class="btns"><button class="bt go" id="aiGo">Ändern lassen</button><button class="bt" id="aiMic" hidden>Sprechen</button></div>
+    <div class="chips" id="aiChips"></div>
+    <p id="aiOut" aria-live="polite"></p>
+    <p class="note" id="aiNote"></p>
+   </div>
+
+   <div class="panel" id="pPhoto">
+    <h3>Foto als Hilfslinie <button class="x" data-close="pPhoto" aria-label="Schließen">×</button></h3>
+    <div class="note">Das Foto liegt halbtransparent über der Seitenansicht und bleibt nur auf diesem Gerät. Es wird nicht gespeichert oder geteilt.</div>
+    <div class="btns"><label class="bt go" for="phFile">Foto wählen</label><input type="file" id="phFile" accept="image/*" hidden><button class="bt" id="phFlip">Spiegeln</button><button class="bt warn" id="phDel">Entfernen</button></div>
+    <div class="row"><label for="phOp">Deckkraft <output id="phOpO"></output></label><input type="range" id="phOp" min="0.1" max="0.9" step="0.05" value="0.45"></div>
+    <div class="row"><label for="phSc">Größe <output id="phScO"></output></label><input type="range" id="phSc" min="0.4" max="2.2" step="0.005" value="1"></div>
+    <div class="row"><label for="phX">Verschieben längs <output id="phXO"></output></label><input type="range" id="phX" min="-60" max="60" step="0.1" value="0"></div>
+    <div class="row"><label for="phY">Verschieben hoch <output id="phYO"></output></label><input type="range" id="phY" min="-30" max="30" step="0.1" value="0"></div>
+    <div class="note">Tipp: Erst Größe und Lage so stellen, dass Bug, Heck und Wasserlinie passen. Dann Rumpflänge und Teile nachziehen.</div>
+   </div>
+
+   <div class="panel" id="pList">
+    <h3>Schiffe <button class="x" data-close="pList" aria-label="Schließen">×</button></h3>
+    <div id="lst"></div>
+    <hr>
+    <div class="lab">Neu, nur mit Rumpf</div>
+    <div class="btns"><button class="bt go" id="newEmpty">Neu …</button></div>
+    <div class="lab">Neues Schiff aus Vorlage</div>
+    <div class="btns" id="newBtns"></div>
+    <div class="btns"><button class="bt" id="dropB">Änderungen verwerfen</button><button class="bt" id="resetB">Auf Vorlage zurücksetzen</button></div>
+    <div class="btns"><button class="bt" id="dupB">Aktuelles kopieren</button><button class="bt warn" id="delB">Löschen</button></div>
+    <p class="note" id="delNote"></p>
+   </div>
+
+   <div class="panel" id="pData">
+    <h3>Teilen und Importieren <button class="x" data-close="pData" aria-label="Schließen">×</button></h3>
+    <div class="lab">Schiff als Datei</div>
+    <div class="note">Speichert „<span id="exName"></span>“ als Datei. Die kannst du per Nachricht an Freunde schicken.</div>
+    <div class="btns"><button class="bt go" id="exFile">Datei teilen</button><button class="bt" id="exAllF">Alle Schiffe teilen</button></div>
+    <hr>
+    <div class="lab">Schiff importieren</div>
+    <div class="note">Eine Schiffsdatei laden. Sie kommt als neues Schiff dazu und überschreibt nichts.</div>
+    <div class="btns"><label class="bt go" for="imFile">Datei wählen</label><input type="file" id="imFile" accept=".json,application/json,text/plain" hidden></div>
+    <p class="note" id="imNote" aria-live="polite"></p>
+    <details><summary class="note">Als Text kopieren oder einfügen</summary>
+     <div class="btns"><button class="bt s" id="exCur">Dieses Schiff</button><button class="bt s" id="exAll">Alle Schiffe</button><button class="bt s" id="exCopy">Kopieren</button></div>
+     <textarea id="exTxt" rows="6" spellcheck="false" placeholder="Hier erscheint das Schiff als Text. Zum Importieren einen Schiffstext hineinkopieren und Text importieren tippen."></textarea>
+     <div class="btns"><button class="bt s" id="imB">Text importieren</button></div>
+    </details>
+    <hr>
+    <div class="note" id="dbNote"></div>
+    <div class="btns"><button class="bt s" id="sndB" aria-pressed="true">Einrast-Klick an</button></div>
+   </div>
+  </div>
+  <aside id="insp" aria-live="polite"></aside>
+ </div>
+</div>
+
+<div id="dlg"><div class="box" role="dialog" aria-modal="true"><h3 id="dlgT"></h3><p id="dlgP"></p><input type="text" id="dlgIn" maxlength="40" hidden><div class="btns" id="dlgB"></div></div></div>
+<section id="sheet" aria-label="Übersichtsblatt">
+ <header><h1>Übersichtsblatt Zielschiffe</h1><button class="tb" id="shPrint">Neu zeichnen</button><button class="tb" id="shClose">Zur Werft</button></header>
+ <div class="shw">
+  <h2 id="shTitle">Alle Profile im selben Maßstab</h2>
+  <p class="lead">Von der Wasserlinie aus gemessen, Bug rechts. Hier prüfst du, ob die Größen zueinander passen, bevor die Profile mit 0.44 in die App gehen.</p>
+  <div id="cmp"></div>
+  <h2>Profile zur Abnahme</h2>
+  <p class="lead">Jedes Profil bekommt den Haken „Abgenommen“, wenn es so in die App soll. Bearbeiten öffnet es in der Werft.</p>
+  <div id="cards"></div>
+  <h2>Format für die App</h2>
+  <p class="fmt">Jedes Profil liegt als eigenes Dokument <code>profile/&lt;id&gt;</code> in der Werft-Datenbank. Längen in Metern. <code>z</code> läuft längs, Bug bei −Länge/2, Heck bei +Länge/2. <code>x</code> ist quer (Steuerbord positiv), <code>y</code> die Höhe über der Wasserlinie. <code>ry</code> dreht in Grad (0 = zum Bug). <code>sym</code> = paarweise auf beiden Seiten. <code>mast</code> ist die höchste Mastspitze über Wasser und ersetzt den Wert <code>mast</code> in <code>TY</code>.</p>
+ </div>
+</section>
+
+<script src="three.min.js"></script>
+<script>if(typeof THREE==='undefined')document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>')</script>
+<script>window.WERFT_SOLO="1.0";document.documentElement.classList.add("solo")</script>
+<style>.solo #bAI,.solo #pAI,.solo [data-ok]{display:none!important}</style>
+<script src="werft-bau.js"></script>
+<script>
+addEventListener('error',e=>{const h=document.getElementById('hint');if(h){h.style.color='#d4471f';h.textContent='Fehler: '+(e.message||'Skript')+' – bitte Claude Bescheid geben.'}});
+{
+const $=i=>document.getElementById(i);
+const {D2R,clamp,sm3,lerp,r1,de,esc,clone,FMT,DIM,CAT,forKind,ICON,TYPES,KIND,BOWS,STERNS,HCOL,SCOL,P,mk,TPL,TYPE_ORDER,subProf,HFu,HF,hexRGB,hullGeom,subHullGeom,deckGeom,raisedGeom,topOf,supportTop,placeY,riders,autoY,mastTop,normalize,nextId,MATC,mats,L2C,bx,rod,V3,cy,BUILD,buildPart,buildShip,disposeTree,L2}=WerftBau;
+
+// ---------------- Szene ----------------
+const cv=$('cv'),stage=$('stage');
+let R=null,scene,pc,oc,ship=null,water,wl,grid,guides,photoMesh=null;
+let orb,ort;
+let view='3d',W=1,Hh=1,dirty=true;
+function initGL(){
+ orb={th:-.78,ph:1.12,r:150,t:new THREE.Vector3(0,7,0)};ort={side:{c:new THREE.Vector3(0,9,0),zoom:1},top:{c:new THREE.Vector3(0,0,0),zoom:1}};ray=new THREE.Raycaster();ndc=new THREE.Vector2();
+ R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:true});R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.localClippingEnabled=true;
+ scene=new THREE.Scene();
+ scene.add(new THREE.HemisphereLight(0xe8f0f4,0x4a4038,.85));const dl=new THREE.DirectionalLight(0xffffff,.75);dl.position.set(60,120,-40);scene.add(dl);const d2=new THREE.DirectionalLight(0xffffff,.25);d2.position.set(-80,40,90);scene.add(d2);
+ pc=new THREE.PerspectiveCamera(38,1,.5,6000);oc=new THREE.OrthographicCamera(-1,1,1,-1,-2000,2000);
+ water=new THREE.Mesh(new THREE.PlaneGeometry(5000,5000),new THREE.MeshLambertMaterial({color:0x3c5966,transparent:true,opacity:.72,depthWrite:false}));water.rotation.x=-Math.PI/2;water.renderOrder=2;scene.add(water);
+ wl=new THREE.Mesh(new THREE.PlaneGeometry(1,.18),new THREE.MeshBasicMaterial({color:0x3d6f86}));wl.rotation.y=Math.PI/2;wl.position.x=30;scene.add(wl);
+ guides=new THREE.Group();scene.add(guides);
+ new ResizeObserver(resize).observe(stage);resize();
+ requestAnimationFrame(loop);
+}
+function resize(){const r=stage.getBoundingClientRect();W=Math.max(1,r.width);Hh=Math.max(1,r.height);R.setSize(W,Hh,false);dirty=true}
+function setGrid(){
+ if(grid){scene.remove(grid);disposeTree(grid)}
+ const L=cur.len,pts=[];
+ if(view==='side'){for(let z=-Math.ceil(L/20)*10-10;z<=L/2+20;z+=10)pts.push(-40,-20,z,-40,50,z);for(let y=-20;y<=50;y+=5)pts.push(-40,y,-L/2-30,-40,y,L/2+30)}
+ if(view==='top'){for(let z=-Math.ceil(L/20)*10-10;z<=L/2+20;z+=10)pts.push(-40,-12,z,40,-12,z);for(let x=-40;x<=40;x+=5)pts.push(x,-12,-L/2-30,x,-12,L/2+30)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
+ grid=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:matchMedia('(prefers-color-scheme: dark)').matches&&document.documentElement.dataset.theme!=='light'?0x2c363b:0xc9d0d2}));scene.add(grid);
+}
+function camera(){return view==='3d'?pc:oc}
+function placeCam(){
+ if(view==='3d'){pc.aspect=W/Hh;pc.updateProjectionMatrix();const t=orb.t,r=orb.r;pc.position.set(t.x+r*Math.sin(orb.ph)*Math.sin(orb.th),t.y+r*Math.cos(orb.ph),t.z+r*Math.sin(orb.ph)*Math.cos(orb.th));pc.up.set(0,1,0);pc.lookAt(t)}
+ else{const o=ort[view],span=cur.len*1.18/o.zoom,hw=Math.max(span/2,(span/2)*(.45*W/Hh));const a=W/Hh;let w2=span/2,h2=w2/a;if(h2<cur.len*.18/o.zoom){h2=cur.len*.18/o.zoom;w2=h2*a}
+  oc.left=-w2;oc.right=w2;oc.top=h2;oc.bottom=-h2;oc.updateProjectionMatrix();
+  if(view==='side'){oc.up.set(0,1,0);oc.position.set(500,o.c.y,o.c.z);oc.lookAt(0,o.c.y,o.c.z)}else{oc.up.set(-1,0,0);oc.position.set(o.c.x,500,o.c.z);oc.lookAt(o.c.x,0,o.c.z)}}
+}
+let anims=[];
+function loop(t){
+ requestAnimationFrame(loop);
+ if(anims.length){anims=anims.filter(a=>a(t));dirty=true}
+ if(prevOn&&ship){const k=.5+.5*Math.sin(t/220);ship.userData.parts.children.forEach(o=>{if(prevChanged.has(o.userData.pid))tint(o,0xd4471f,.25+.45*k)});dirty=true}
+ if(!dirty)return;dirty=false;
+ water.visible=view==='3d';wl.visible=view==='side';if(grid)grid.visible=view!=='3d';
+ if(photoMesh)photoMesh.visible=view==='side'&&photo.on;
+ placeCam();R.render(scene,camera());
+}
+function tint(o,hex,k){o.traverse(m=>{if(m.material&&m.material.emissive){m.material.emissive.setHex(hex);m.material.emissiveIntensity=k}})}
+
+// ---------------- Zustand ----------------
+let cur=normalize(TPL.frachter()),sel=null,undoS=[],redoS=[],lastJ=JSON.stringify(cur);
+const store={};  // id -> {data,ver}
+let db=null,dbState='wait',saveT=null,dirtyIds=new Set(),sound=true;
+try{sound=localStorage.getItem('werft-snd')!=='0'}catch(e){}
+
+function rebuild(){
+ if(!R)return;
+ if(ship){scene.remove(ship);disposeTree(ship)}
+ ship=buildShip(cur);scene.add(ship);
+ wl.scale.x=cur.len*1.6;wl.position.y=0;
+ highlight();setGrid();if(photoMesh)fitPhoto();dirty=true;
+}
+function rebuildPart(id){
+ const F=ship.userData.F,old=ship.userData.parts.children.find(o=>o.userData.pid===id),p=cur.parts.find(q=>q.id===id);
+ if(old){ship.userData.parts.remove(old);disposeTree(old)}
+ if(p){const o=buildPart(p,cur,F,mats(cur));ship.userData.parts.add(o);if(id===sel)tint(o,0xd4471f,.38)}
+ dirty=true;
+}
+function highlight(){if(!ship)return;ship.userData.parts.children.forEach(o=>tint(o,o.userData.pid===sel?0xd4471f:0x000000,o.userData.pid===sel?.38:0));dirty=true}
+function commit(){
+ const j=JSON.stringify(cur);if(j===lastJ)return;
+ undoS.push(lastJ);if(undoS.length>120)undoS.shift();redoS=[];lastJ=j;dirtyIds.add(cur.id);
+ queueSave();updUndo();
+}
+function updUndo(){$('fUndo').disabled=!undoS.length||prevOn;$('undo').disabled=!undoS.length||prevOn;$('redo').disabled=!redoS.length||prevOn}
+function restore(j){cur=JSON.parse(j);lastJ=j;if(sel&&!cur.parts.find(p=>p.id===sel))sel=null;rebuild();renderInsp();dirtyIds.add(cur.id);queueSave();updUndo();updTitle()}
+$('fUndo').onclick=()=>$('undo').onclick();
+$('undo').onclick=()=>{if(!undoS.length||prevOn)return;redoS.push(lastJ);restore(undoS.pop());toast('Rückgängig')};
+$('redo').onclick=()=>{if(!redoS.length||prevOn)return;undoS.push(lastJ);restore(redoS.pop());toast('Wiederholt')};
+
+// ---------------- Speichern (nur auf Knopfdruck) ----------------
+function setSave(cls,txt){const s=$('save');s.className=cls;s.querySelector('span').textContent=txt}
+function hhmm(){const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+const DK=id=>'werft-draft-'+id;
+function draft(){try{localStorage.setItem(DK(cur.id),JSON.stringify(cur))}catch(e){}}
+function dropDraft(id){try{localStorage.removeItem(DK(id))}catch(e){}}
+function queueSave(){clearTimeout(saveT);setSave('busy','Nicht gespeichert');saveT=setTimeout(draft,500)}
+function flush(){clearTimeout(saveT);if(dirtyIds.has(cur.id))draft()}
+async function writeShip(H){
+ H=clone(H);H.mast=mastTop(H);H.updated=Date.now();
+ try{localStorage.setItem('werft-v1-'+H.id,JSON.stringify(H))}catch(e){}
+ if(!db){store[H.id]=store[H.id]||{local:1,data:H};store[H.id].data=H;return false}
+ await db.doc('profile/'+H.id).set(H);store[H.id]={data:H};return true;
+}
+async function saveNow(){
+ if(prevOn){toast('Erst die Vorschau übernehmen oder verwerfen');return}
+ const was=store[cur.id];setSave('busy','Speichere …');
+ try{const ok=await writeShip(cur);dirtyIds.delete(cur.id);dropDraft(cur.id);setSave(ok?'ok':'err',ok?'Gespeichert '+hhmm():'Nur auf diesem Gerät');toast('„'+(cur.name||'Schiff')+'“ '+(was?'gespeichert':'neu gespeichert')+(ok?'':' (nur auf diesem Gerät)'));renderList();return true}
+ catch(e){setSave('err','Nicht gespeichert');toast('Speichern hat nicht geklappt. Bitte nochmal tippen.');return false}
+}
+async function saveAs(){
+ if(prevOn){toast('Erst die Vorschau übernehmen oder verwerfen');return false}
+ const r=await ask('Speichern als','Das Schiff wird als neues Schiff gespeichert. Das Original bleibt unverändert.',[['cancel','Abbrechen'],['ok','Speichern','go']],(cur.name||'Schiff')+' 2');
+ if(r.k!=='ok')return false;
+ const old=cur.id;cur.id='eigen-'+Date.now().toString(36);cur.name=(r.v||'').trim()||(cur.name+' 2');cur.status='entwurf';
+ dirtyIds.delete(old);dropDraft(old);dirtyIds.add(cur.id);lastJ=JSON.stringify(cur);updTitle();renderInsp();
+ return saveNow();
+}
+function loadLocal(){try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k||!k.startsWith('werft-v1-'))continue;const id=k.slice(9);if(store[id])continue;try{const H=JSON.parse(localStorage.getItem(k));if(H&&Array.isArray(H.parts))store[id]={local:1,data:H}}catch(e){}}}catch(e){}renderList()}
+async function initDB(){
+ if(!window.claude?.use){dbState='none';loadLocal();setSave(store[cur.id]?'ok':'err',dirtyIds.size?'Nicht gespeichert':store[cur.id]?'Gespeichert':'Nur auf diesem Gerät');dbNote();return}
+ let t=setTimeout(()=>{if(dbState==='wait'){dbState='none';dbNote()}},12000);
+ try{db=await window.claude.use('db')}catch(e){db=null}
+ clearTimeout(t);
+ if(!db){dbState='none';loadLocal();dbNote();return}
+ dbState='ok';
+ try{const snap=await db.collection('profile').get();snap.docs.forEach(d=>{store[d.id]={data:d.data()}})}catch(e){}
+ if(!undoS.length&&!dirtyIds.size)await openProfile(cur.id,null,true);
+ dbNote();renderList();
+}
+function dbNote(){$('dbNote').textContent=window.WERFT_SOLO?'Deine Schiffe werden auf diesem Gerät gespeichert. Zum Verschicken tippe auf „Datei teilen“ und schick die Datei per Nachricht.':dbState==='ok'?'Die Schiffe liegen in der Werft-Datenbank. Claude kann sie dort direkt auslesen. Der Export hier ist nur der Rückfall.':'Die Werft-Datenbank ist gerade nicht erreichbar. Gespeichert wird nur auf diesem Gerät. Schick den Export notfalls als Text an Claude.'}
+async function leaveOk(){
+ if(!dirtyIds.has(cur.id))return true;
+ const r=await ask('Änderungen speichern?','„'+(cur.name||'Schiff')+'“ hat ungespeicherte Änderungen.',[['save','Speichern','go'],['as','Speichern als …'],['drop','Verwerfen','warn'],['cancel','Abbrechen']]);
+ if(r.k==='save')return await saveNow();
+ if(r.k==='as')return await saveAs();
+ if(r.k==='drop'){dirtyIds.delete(cur.id);dropDraft(cur.id);return true}
+ return false;
+}
+async function openProfile(id,data,noAsk){
+ if(prevOn&&!noAsk)endPreview(false);
+ if(!noAsk&&id!==cur.id&&!(await leaveOk()))return false;
+ let H=data||store[id]?.data;if(!H){try{H=JSON.parse(localStorage.getItem('werft-v1-'+id))}catch(e){}}
+ if(!H&&TPL[id])H=TPL[id]();if(!H)return false;
+ let dr=null;if(!data){try{dr=JSON.parse(localStorage.getItem(DK(id)))}catch(e){}}
+ cur=normalize(clone(dr||H));sel=null;undoS=[];redoS=[];lastJ=JSON.stringify(cur);
+ if(dr||data)dirtyIds.add(cur.id);else dirtyIds.delete(cur.id);
+ updUndo();resetCam();rebuild();renderInsp();updTitle();loadPhoto();renderPal();
+ if(dr){setSave('busy','Nicht gespeichert');toast('Ungespeicherte Änderungen wiederhergestellt')}
+ else if(data)setSave('busy','Neu, noch nicht gespeichert');
+ else setSave(store[id]?'ok':'busy',store[id]?'Gespeichert':'Vorlage, noch nicht gespeichert');
+ return true;
+}
+$('bSave').onclick=saveNow;$('fSave').onclick=saveNow;$('bSaveAs').onclick=saveAs;
+// kleiner Dialog (alert/confirm/prompt sind hier gesperrt)
+function ask(title,text,buttons,input){return new Promise(res=>{
+ $('dlgT').textContent=title;$('dlgP').textContent=text;const inp=$('dlgIn');inp.hidden=input==null;if(input!=null)inp.value=input;
+ $('dlgB').innerHTML=buttons.map(([k,l,c])=>`<button class="bt ${c||''}" data-k="${k}">${l}</button>`).join('');
+ const done=k=>{$('dlg').classList.remove('on');res({k,v:inp.value})};
+ $('dlgB').querySelectorAll('button').forEach(b=>b.onclick=()=>done(b.dataset.k));
+ inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();done(buttons.find(b=>b[2]==='go')?.[0]||'ok')}};
+ $('dlg').classList.add('on');if(input!=null)setTimeout(()=>{inp.focus();inp.select()},50);
+})}
+function updTitle(){$('prof').querySelector('span').textContent=cur.name||TYPES[cur.typ]||'Schiff'}
+
+// ---------------- Kamera-Steuerung ----------------
+function resetCam(){orb.r=cur.len*1.25;orb.t.set(0,cur.fb+5,0);orb.th=-.78;orb.ph=1.12;ort.side.c.set(0,cur.fb+6,0);ort.side.zoom=1;ort.top.c.set(0,0,0);ort.top.zoom=1;dirty=true}
+function setView(v){view=v;document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));stage.classList.toggle('flat',v!=='3d');setGrid();dirty=true;
+ $('hint').textContent=v==='3d'?'Teil antippen und mit dem Finger ziehen. Freie Fläche ziehen dreht die Ansicht, zwei Finger zoomen.':v==='side'?'Seitenriss, Bug rechts. Teile längs ziehen, sie rasten auf Deck und Aufbauten ein. Freie Fläche verschiebt, zwei Finger zoomen.':'Draufsicht. Teile ziehen, in der Mittellinie rasten sie ein.'}
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>setView(b.dataset.v));
+let ray,ndc;
+function rayAt(cx,cy){const r=cv.getBoundingClientRect();ndc.set((cx-r.left)/r.width*2-1,-(cy-r.top)/r.height*2+1);placeCam();ray.setFromCamera(ndc,camera());return ray.ray}
+function pick(cx,cy){if(!ship)return null;const r=rayAt(cx,cy);ray.ray.copy(r);const hits=ray.intersectObjects(ship.userData.parts.children,true);for(const h of hits){let o=h.object;while(o&&!o.userData.pid)o=o.parent;if(o)return o.userData.pid}return null}
+function wpp(){if(view==='3d'){return 2*orb.r*Math.tan(pc.fov*D2R/2)/Hh}return(oc.top-oc.bottom)/Hh}
+function pan(dx,dy){placeCam();const c=camera(),m=c.matrixWorld,rt=new THREE.Vector3().setFromMatrixColumn(m,0),up=new THREE.Vector3().setFromMatrixColumn(m,1),k=wpp();
+ const d=rt.multiplyScalar(-dx*k).add(up.multiplyScalar(dy*k));if(view==='3d')orb.t.add(d);else ort[view].c.add(d);dirty=true}
+function zoomBy(f){if(view==='3d')orb.r=clamp(orb.r/f,12,900);else ort[view].zoom=clamp(ort[view].zoom*f,.4,14);dirty=true}
+
+const ptr=new Map();let G=null;
+cv.addEventListener('pointerdown',e=>{
+ if(prevOn)return;cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});unlockAudio();
+ if(ptr.size===1){const pid=pick(e.clientX,e.clientY);G={k:pid?'part':'orbit',pid,sx:e.clientX,sy:e.clientY,lx:e.clientX,ly:e.clientY,moved:false}}
+ else if(ptr.size===2){if(G?.k==='part'&&G.moved)endDrag();const[a,b]=[...ptr.values()];G={k:'pinch',d:Math.hypot(a.x-b.x,a.y-b.y),mx:(a.x+b.x)/2,my:(a.y+b.y)/2,moved:true}}
+});
+cv.addEventListener('pointermove',e=>{
+ if(!ptr.has(e.pointerId)||!G)return;ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(G.k==='pinch'&&ptr.size>=2){const[a,b]=[...ptr.values()],d=Math.hypot(a.x-b.x,a.y-b.y),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;if(G.d>0)zoomBy(d/G.d);pan(mx-G.mx,my-G.my);G.d=d;G.mx=mx;G.my=my;return}
+ const dx=e.clientX-G.lx,dy=e.clientY-G.ly;
+ if(!G.moved&&Math.hypot(e.clientX-G.sx,e.clientY-G.sy)>6){G.moved=true;if(G.k==='part')startDrag(G.pid,G.sx,G.sy)}
+ if(!G.moved)return;G.lx=e.clientX;G.ly=e.clientY;
+ if(G.k==='orbit'){if(view==='3d'){orb.th-=dx*.0085;orb.ph=clamp(orb.ph-dy*.0075,.12,1.62);dirty=true}else pan(dx,dy)}
+ else if(G.k==='part')moveDrag(e.clientX,e.clientY);
+});
+function up(e){
+ if(!ptr.has(e.pointerId))return;ptr.delete(e.pointerId);
+ if(!G)return;
+ if(G.k==='part'){if(G.moved)endDrag();else select(G.pid)}
+ else if(G.k==='orbit'&&!G.moved)select(null);
+ if(ptr.size===0)G=null;else if(G.k==='pinch'){G={k:'orbit',moved:true,lx:[...ptr.values()][0].x,ly:[...ptr.values()][0].y}}
+}
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{e.preventDefault();if(e.ctrlKey||!e.shiftKey)zoomBy(Math.exp(-e.deltaY*.0015));},{passive:false});
+
+// Ziehen mit Einrasten
+let D=null;
+function planeHit(r){const p=new THREE.Vector3();if(view==='side'){const pl=new THREE.Plane(new THREE.Vector3(1,0,0),-D.x0);return r.intersectPlane(pl,p)}const pl=new THREE.Plane(new THREE.Vector3(0,1,0),-D.y0);return r.intersectPlane(pl,p)}
+function startDrag(pid,sx,sy){
+ const p=cur.parts.find(q=>q.id===pid);if(!p)return;select(pid,true);
+ D={p,x0:p.t==='back'?0:p.x,y0:p.y??cur.fb,snapKey:'',rid:riders(cur,HF(cur),p).map(q=>({q,dx:q.x-p.x,dz:q.z-p.z,dy:q.y-(p.t==='back'?HF(cur).top(p.z)+p.h:p.y+p.h)}))};const h=planeHit(rayAt(sx,sy));
+ D.ox=h?p.x-h.x:0;D.oz=h?p.z-h.z:0;
+}
+function moveDrag(cx,cy){
+ if(!D)return;const h=planeHit(rayAt(cx,cy));if(!h)return;const p=D.p,F=ship.userData.F,c=CAT[p.t];
+ let x=view==='side'?p.x:h.x+D.ox,z=h.z+D.oz,keys=[];
+ z=clamp(z,-F.L/2+.5,F.L/2-.5);
+ // Längs: an anderen Teilen ausrichten, sonst 0,5-m-Raster
+ let best=null;for(const q of cur.parts){if(q===p)continue;const dz=Math.abs(q.z-z);if(dz<.7&&(!best||dz<best.d))best={d:dz,z:q.z}}
+ if(best){z=best.z;keys.push('z'+best.z)}else z=Math.round(z*2)/2;
+ if(p.t!=='back'){
+  if(c.sym&&p.sym)x=Math.abs(x);
+  if(Math.abs(x)<.7&&!(c.sym&&p.sym)){x=0;keys.push('c')}
+  else{const rim=F.hw(z)-(p.w||1)/2;if(Math.abs(Math.abs(x)-rim)<.6){x=Math.sign(x)*r1(rim);keys.push('r')}else x=r1(x)}
+  p.x=x;p.z=r1(z);placeY(cur,F,p);
+ }else{p.z=r1(z);p.y=r1(F.top(p.z))}
+ for(const r of D.rid){r.q.z=r1(p.z+r.dz);if(p.t!=='back')r.q.x=r1(p.x+r.dx);}
+ if(D.rid.length){const F2=HF(cur);for(const r of D.rid){if(r.q.t==='rettungsboot')continue;const wl=CAT[r.q.t].wall||0,t=supportTop(cur,F2,wl?0:r.q.x,r.q.z,r.q.id);if(t!=null)r.q.y=Math.round((t-wl)*100)/100}for(const r of D.rid)rebuildPart(r.q.id)}
+ const k=keys.join();if(k&&k!==D.snapKey)tick();D.snapKey=k;
+ showGuides(keys,p,F);rebuildPart(p.id);if(p.t==='back'||CAT[p.t].sup)refreshDependent(p.id);renderInspLive();
+}
+function refreshDependent(){/* Teile auf diesem Teil bleiben, wo sie sind; Höhe passt sich beim Loslassen an */}
+function endDrag(){
+ if(!D)return;const id=D.p.id;D=null;clearGuides();
+ if(CAT[cur.parts.find(q=>q.id===id)?.t]?.sup||cur.parts.find(q=>q.id===id)?.t==='back'){}
+ bounce(id);commit();renderInsp();
+}
+function showGuides(keys,p,F){
+ clearGuides();const m=new THREE.LineBasicMaterial({color:0xd4471f}),pts=[];
+ const y=(p.y??F.top(p.z))+.15;
+ if(keys.includes('c'))pts.push(0,y,-F.L/2,0,y,F.L/2);
+ if(keys.some(k=>k[0]==='z'))pts.push(-F.B,y,p.z,F.B,y,p.z,0,-2,p.z,0,y+30,p.z);
+ if(!pts.length)return;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));guides.add(new THREE.LineSegments(g,m));dirty=true;
+}
+function clearGuides(){while(guides.children.length){const o=guides.children.pop();disposeTree(o)}dirty=true}
+function bounce(id){
+ const o=ship.userData.parts.children.find(q=>q.userData.pid===id);if(!o||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const t0=performance.now();
+ anims.push(t=>{const k=(t-t0)/260;if(k>=1){o.scale.set(1,1,1);return false}const s=1+Math.sin(k*Math.PI*2)*.07*(1-k);o.scale.set(1/s,s,1/s);return true});
+}
+// Einrast-Klick
+let AC=null;function unlockAudio(){if(!sound||AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+function tick(){if(!sound||!AC)return;try{const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=1500;g.gain.setValueAtTime(.035,AC.currentTime);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+.03);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+.035)}catch(e){}navigator.vibrate?.(6)}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1800)}
+
+// ---------------- Palette ----------------
+function renderPal(){
+ let h='',grp='';
+ for(const[t,c]of Object.entries(CAT)){if(!forKind(t,cur.kind))continue;if(c.g!==grp){grp=c.g;h+=`<div class="pal-h">${grp}</div>`}h+=`<button class="pb" data-t="${t}" title="${c.n} anbauen"><svg viewBox="0 0 44 24" fill="currentColor">${ICON[t]}</svg>${c.n.replace(' / ','/')}</button>`}
+ $('pal').innerHTML=h;
+ $('pal').querySelectorAll('.pb').forEach(b=>b.onclick=()=>{unlockAudio();addPart(b.dataset.t)});
+}
+function addPart(t,o={}){
+ if(prevOn)return;const F=HF(cur),c=CAT[t],p=Object.assign({id:nextId(cur),t,x:0,y:null,ry:0},clone(c.d),o);
+ if(o.z==null){ // sinnvoller Startplatz
+  const L=cur.len;p.z={back:-L/2+p.l/2,geschuetz:-L*.38,flak:L*.3,wabo:L/2-p.l/2-1,schornstein:L*.05,bruecke:-L*.03,rettungsboot:L*.03,mast:-L*.28,ladebaum:-L*.27,luke:-L*.18,laufsteg:0,luefter:L*.1,aufbau:0,turm:-L*.02,wintergarten:L*.035,sehrohr:-L*.023,peilrahmen:-L*.006,uzo:-L*.05,antenne:L*.002,wimpel:L*.005,rettungsring:-L*.012,reling:L*.1,netzabweiser:-L/2+1.3,einstieg:-L*.3,poller:-L*.37,draht:-L/2+1.5,tiefenruder:-L*.4,ruder:L/2-1.2,schraube:L/2-3}[t]??0;
+  if(cur.kind==='u'&&t==='geschuetz')p.z=-L*.18;if(cur.kind==='u'&&t==='flak')p.z=L*.04;
+  if(CAT[t].nodrop&&o.y==null)p.y={tiefenruder:-2,ruder:-2.6,schraube:-1.5,draht:F.top(p.z)+2.4}[t]??null;
+  const used=cur.parts.filter(q=>q.t===t).length;if(used&&t!=='back')p.z+=used*(t==='mast'?L*.2:4)*(p.z>0?-1:1);
+  p.z=r1(clamp(p.z,-L/2+1,L/2-1));
+  if(c.sym&&!c.nodrop&&cur.kind!=='u')p.x=Math.min(p.x,r1(F.hw(p.z)-(p.w||1)/2-.3));
+  if(t==='rettungsboot')p.x=r1(F.hw(p.z)*.85);
+ }
+ if(t==='mast'||t==='aufbau'||t==='bruecke'||t==='luke')p.w=Math.min(p.w||1,r1(F.hw(p.z)*2*.85));
+ placeY(cur,F,p);if(t==='rettungsboot'&&o.y==null)p.y=r1(p.y-.6);
+ cur.parts.push(p);rebuildPart(p.id);select(p.id,true);bounce(p.id);tick();commit();renderInsp();
+ toast(c.n+' angebaut');
+}
+
+// ---------------- Inspektor ----------------
+const insp=$('insp');
+function select(id,quiet){sel=id;highlight();renderInsp()}
+function sl(key,lab,val,min,max,step,unit){return`<div class="row"><label for="s_${key}">${lab}<output id="o_${key}">${de(val,step<1?1:0)}${unit}</output></label><input type="range" id="s_${key}" data-k="${key}" min="${min}" max="${max}" step="${step}" value="${val}"></div>`}
+function renderInsp(){
+ const p=sel&&cur.parts.find(q=>q.id===sel);
+ if(!p){renderHull();return}
+ const c=CAT[p.t],F=HF(cur);let h=`<h2>${c.n}</h2><p class="sub">${c.hint||'Ziehen zum Verschieben. Es rastet auf Deck, Aufbauten und in der Mittellinie ein.'}</p>`;
+ for(const k of c.dims){const d=DIM[k];let mx=d[2];if(k==='l')mx=Math.min(d[2],p.t==='back'?cur.len*.5:cur.len*.6);if(k==='w')mx=Math.min(30,cur.beam*1.6);h+=sl(k,(c.dn&&c.dn[k])||d[0],p[k],d[1],mx,d[3],d[4])}
+ h+=sl('z','Lage längs',p.z,r1(-cur.len/2),r1(cur.len/2),.1,' m');
+ if(p.t!=='back'){h+=sl('x',c.sym&&p.sym?'Abstand von der Mitte':'Seite (Steuerbord +)',p.x,c.sym&&p.sym?0:-r1(cur.beam),r1(cur.beam),.1,' m');h+=sl('y','Höhe über Wasser',p.y,-2,50,.1,' m')}
+ h+=`<div class="btns">`;
+ if(p.t!=='back'&&p.t!=='laufsteg')h+=`<button class="bt s" data-a="rl">⟲ 15°</button><button class="bt s" data-a="rr">⟳ 15°</button><button class="bt s" data-a="r180">Wenden</button>`;
+ if(p.t==='mast')h+=`<button class="bt s" data-a="sal" aria-pressed="${!!p.sal}">Saling</button>`;
+ if(c.sym)h+=`<button class="bt s" data-a="sym" aria-pressed="${!!p.sym}">Beidseitig</button>`;
+ if(p.t!=='back')h+=`<button class="bt s" data-a="drop">Einrasten</button>`;
+ h+=`</div><div class="btns"><button class="bt s" data-a="dup">Duplizieren</button><button class="bt s" data-a="mir">Spiegeln vorn/hinten</button><button class="bt s warn" data-a="del">Löschen</button></div>`;
+ h+=`<hr><button class="bt s" data-a="hull">Zurück zum Rumpf</button>`;
+ insp.innerHTML=h;bindSliders(p);
+ insp.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>partAct(p,b.dataset.a));
+}
+function renderInspLive(){const p=sel&&cur.parts.find(q=>q.id===sel);if(!p)return;for(const k of['x','y','z']){const s=$('s_'+k),o=$('o_'+k);if(s){s.value=p[k];o.textContent=de(p[k],1)+' m'}}}
+function bindSliders(p){
+ insp.querySelectorAll('input[type=range]').forEach(s=>{
+  const k=s.dataset.k,unit=(DIM[k]||[])[4]??' m',st=+s.step;
+  let rid=null;s.addEventListener('pointerdown',()=>{rid=null});
+  s.oninput=()=>{const v=+s.value;$('o_'+k).textContent=de(v,st<1?1:0)+unit;
+   if(p&&(CAT[p.t].sup||p.t==='back')&&!rid){const F=HF(cur),base=p.t==='back'?F.top(p.z)+p.h:p.y+p.h;rid=riders(cur,F,p).map(q=>({q,dx:q.x-p.x,dz:q.z-p.z,dy:q.y-base}))}
+   if(p){p[k]=v;if(rid&&rid.length){const F=HF(cur),base=p.t==='back'?F.top(p.z)+p.h:p.y+p.h;for(const r of rid){if(k==='z')r.q.z=r1(p.z+r.dz);if(k==='x')r.q.x=r1(p.x+r.dx);r.q.y=r1(base+r.dy);rebuildPart(r.q.id)}}const F=HF(cur);if(['z','x'].includes(k)&&p.t!=='back'){placeY(cur,F,p);renderInspLive()}if(k==='z'&&p.t==='back')p.y=r1(F.top(p.z));
+    rebuildPart(p.id)}
+   else{cur[k]=v;rebuild()}};
+  s.onchange=()=>{rid=null;if(!p&&['len','beam','fb','sheer'].includes(k))reseatAll();commit()};
+ });
+}
+function reseatAbove(base){ // Teile, die auf einem geänderten Aufbau stehen, mitnehmen
+ const F=HF(cur);for(const q of cur.parts){if(q===base||q.t==='back'||q.t==='rettungsboot')continue;const was=q.y;placeY(cur,F,q);if(q.y!==was)rebuildPart(q.id)}
+}
+function reseatAll(){const F=HF(cur);for(const q of cur.parts){if(q.t==='back'){q.y=r1(F.top(q.z));continue}if(q.t==='rettungsboot')continue;placeY(cur,F,q)}rebuild()}
+function partAct(p,a){
+ const F=HF(cur);
+ if(a==='hull'){select(null);return}
+ if(a==='del'){cur.parts=cur.parts.filter(q=>q!==p);sel=null;rebuild();commit();renderInsp();toast(CAT[p.t].n+' entfernt');return}
+ if(a==='dup'){const q=clone(p);q.id=nextId(cur);q.z=r1(clamp(p.z+(p.l||p.w||3)+1.5,-F.L/2+1,F.L/2-1));placeY(cur,F,q);cur.parts.push(q);rebuildPart(q.id);select(q.id);bounce(q.id);commit();return}
+ if(a==='mir'){p.z=-p.z;if(p.t!=='back'){p.ry=(p.ry+180)%360;placeY(cur,F,p)}else p.y=r1(F.top(p.z))}
+ if(a==='rl')p.ry=((p.ry||0)-15+360)%360;if(a==='rr')p.ry=((p.ry||0)+15)%360;if(a==='r180')p.ry=((p.ry||0)+180)%360;
+ if(a==='sal')p.sal=p.sal?0:1;if(a==='sym'){p.sym=p.sym?0:1;if(p.sym)p.x=Math.abs(p.x)||r1(F.hw(p.z)*.6)}
+ if(a==='drop'){placeY(cur,F,p);if(p.t==='rettungsboot'){const t=supportTop(cur,F,0,p.z,p.id);if(t!=null)p.y=r1(t-.6)}}
+ rebuildPart(p.id);bounce(p.id);commit();renderInsp();
+}
+function renderHull(){
+ const H=cur;let h=`<h2>Rumpf</h2><p class="sub">Tippe ein Teil an, um es zu bearbeiten. Neue Teile kommen aus dem Baukasten.</p>`;
+ h+=`<div class="row"><label for="hName">Name in der Werft</label><input type="text" id="hName" value="${esc(H.name)}" maxlength="40"></div>`;
+ h+=`<div class="lab" style="margin-top:9px">Typ in der App</div><div class="btns">${Object.entries(TYPES).filter(([k])=>(k==='uboot')===(H.kind==='u')).map(([k,v])=>`<button class="bt s" data-typ="${k}" aria-pressed="${H.typ===k}">${v}</button>`).join('')}</div>`;
+ h+=`<div class="row"><label for="hKl">Klasse (erfunden, optional)</label><input type="text" id="hKl" value="${esc(H.klasse)}" maxlength="40" placeholder="z. B. Nordlicht-Klasse"></div>`;
+ h+=sl('len','Länge',H.len,20,260,.5,' m')+sl('beam','Breite',H.beam,4,40,.1,' m')+sl('fb','Freibord (Deck über Wasser)',H.fb,1,15,.1,' m')+sl('dr','Tiefgang',H.dr,1,15,.1,' m')+(H.kind==='u'?'':sl('sheer','Deckssprung',H.sheer,0,6,.1,' m'));
+ const U=H.kind==='u';if(!U)h+=sl('brt','Größe (BRT)',H.brt||0,0,20000,100,'');
+ if(!U)h+=`<div class="lab">Bug</div><div class="btns">${Object.entries(BOWS).map(([k,v])=>`<button class="bt s" data-bow="${k}" aria-pressed="${H.bow===k}">${v}</button>`).join('')}</div>`;
+ if(!U)h+=`<div class="lab" style="margin-top:8px">Heck</div><div class="btns">${Object.entries(STERNS).map(([k,v])=>`<button class="bt s" data-stern="${k}" aria-pressed="${H.stern===k}">${v}</button>`).join('')}</div>`;
+ const swr=(key,arr)=>`<div class="sw">${arr.map(c=>`<button data-${key}="${c}" style="background:${c}" aria-label="Farbe ${c}" aria-pressed="${H[key]===c}"></button>`).join('')}</div>`;
+  if(U)h+=`<div class="lab" style="margin-top:10px">Rumpffarbe</div>${swr('hc',['#858d91','#6b7378','#9aa1a4','#5d6467','#4f585c','#8a8f7e'])}<div class="lab" style="margin-top:8px">Turm</div>${swr('sc',['#9ba2a5','#858d91','#b0b6b8','#6b7378','#c9cdc9','#7f888d'])}`;else h+=`<div class="lab" style="margin-top:10px">Rumpffarbe</div>${swr('hc',HCOL)}<div class="lab" style="margin-top:8px">Aufbauten</div>${swr('sc',SCOL)}<div class="lab" style="margin-top:8px">Schornstein</div>${swr('fc',[...HCOL.slice(0,2),'#7a3b2e','#c9a227','#e2dfd6','#6b7378'])}`;
+ h+=`<dl class="kv">${U?'':`<dt>Mastspitze über Wasser</dt><dd>${de(mastTop(H))} m</dd>`}<dt>Teile</dt><dd>${H.parts.length}</dd><dt>Status</dt><dd>${H.status==='abgenommen'?'Abgenommen':'Entwurf'}</dd></dl>`;
+ h+=U?`<p class="note">Rumpfform wie in der App (Typ VIIC). Länge, Breite, Freibord und Tiefgang strecken sie.</p>`:`<p class="note">Die Mastspitze nutzt die App später für die Entfernung über die Masthöhe.</p>`;
+ insp.innerHTML=h;bindSliders(null);
+ $('hName').onchange=e=>{cur.name=e.target.value.trim()||TYPES[cur.typ];updTitle();commit()};
+ $('hKl').onchange=e=>{cur.klasse=e.target.value.trim();commit()};
+ insp.querySelectorAll('[data-typ]').forEach(b=>b.onclick=()=>{cur.typ=b.dataset.typ;cur.kind=KIND[cur.typ];rebuild();commit();renderInsp();renderPal();toast('Typ: '+TYPES[cur.typ])});
+ insp.querySelectorAll('[data-bow]').forEach(b=>b.onclick=()=>{cur.bow=b.dataset.bow;reseatAll();commit();renderInsp()});
+ insp.querySelectorAll('[data-stern]').forEach(b=>b.onclick=()=>{cur.stern=b.dataset.stern;reseatAll();commit();renderInsp()});
+ for(const k of['hc','sc','fc'])insp.querySelectorAll(`[data-${k}]`).forEach(b=>b.onclick=()=>{cur[k]=b.dataset[k];rebuild();commit();renderInsp()});
+}
+
+// ---------------- Panels ----------------
+function panel(id,on){for(const p of['pAI','pPhoto','pList','pData'])if(p!==id||on===false)$(p).classList.remove('on');if(on!==false)$(id).classList.toggle('on');
+ $('bAI').setAttribute('aria-pressed',$('pAI').classList.contains('on'));$('bPhoto').setAttribute('aria-pressed',$('pPhoto').classList.contains('on'));$('bData').setAttribute('aria-pressed',$('pData').classList.contains('on'))}
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>panel(b.dataset.close,false));
+$('prof').onclick=()=>{renderList();panel('pList')};
+$('bAI').onclick=()=>{panel('pAI');if($('pAI').classList.contains('on'))initAI()};
+$('bPhoto').onclick=()=>{panel('pPhoto');if($('pPhoto').classList.contains('on')&&view!=='side')setView('side')};
+$('bData').onclick=()=>{panel('pData');dbNote();$('exName').textContent=cur.name||'Schiff';$('imNote').textContent=''};
+
+function allProfiles(){
+ const m={};for(const id of TYPE_ORDER)m[id]=null;for(const id in store)m[id]=store[id].data;
+ if(cur)m[cur.id]=cur;return m;
+}
+function renderList(){
+ const m=allProfiles();let h='';
+ for(const id in m){const H=m[id],name=H?.name||TYPES[id]||id,saved=!!store[id];
+  h+=`<button class="li${id===cur.id?' cur':''}" data-id="${esc(id)}"><svg viewBox="0 0 44 24" fill="currentColor" width="44" height="22"><path d="M2 14h40l-3 5H6z"/><path d="M17 8h10v6H17zM20 4h3v4h-3z"/></svg><span>${esc(name)}<small>${esc(TYPES[H?.typ||id]||'Eigener Typ')}${H?' · '+de(H.len,0)+' m':''}</small></span><span class="tag${H?.status==='abgenommen'?' ok':''}">${H?.status==='abgenommen'?'Abgenommen':saved||id===cur.id&&store[id]?'Entwurf':'Vorlage'}</span></button>`}
+ $('lst').innerHTML=h;
+ $('lst').querySelectorAll('.li').forEach(b=>b.onclick=async()=>{panel('pList',false);if(b.dataset.id!==cur.id)await openProfile(b.dataset.id);else if(dirtyIds.has(cur.id)||prevOn)await dropChanges()});
+ $('newBtns').innerHTML=TYPE_ORDER.map(t=>`<button class="bt s" data-n="${t}">${TYPES[t]}</button>`).join('');
+ $('newBtns').querySelectorAll('[data-n]').forEach(b=>b.onclick=async()=>{const H=TPL[b.dataset.n]();H.id='eigen-'+Date.now().toString(36);H.name=TYPES[b.dataset.n]+' (neu)';panel('pList',false);if(await openProfile(H.id,H))toast('Neues Schiff angelegt. Speichern nicht vergessen.')});
+ $('delB').disabled=TYPE_ORDER.includes(cur.id);$('dropB').disabled=!(dirtyIds.has(cur.id)||prevOn);$('resetB').hidden=!TPL[cur.id];$('delNote').textContent=TYPE_ORDER.includes(cur.id)?'Die Grundtypen lassen sich nicht löschen, aber auf die Vorlage zurücksetzen.':'';
+}
+async function dropChanges(){
+ const r=await ask('Änderungen verwerfen?','„'+(cur.name||'Schiff')+'“ springt zurück auf den zuletzt gespeicherten Stand'+(store[cur.id]?'':' (hier: die Vorlage)')+'.',[['drop','Verwerfen','warn'],['cancel','Abbrechen']]);
+ if(r.k!=='drop')return;if(prevOn)endPreview(false);const id=cur.id;dirtyIds.delete(id);dropDraft(id);
+ let H=store[id]?.data;if(!H){try{H=JSON.parse(localStorage.getItem('werft-v1-'+id))}catch(e){}}
+ if(H||TPL[id])await openProfile(id,null,true);else{cur.parts=[];}
+ renderList();toast('Änderungen verworfen');
+}
+$('dropB').onclick=async()=>{panel('pList',false);await dropChanges()};
+$('resetB').onclick=async()=>{if(!TPL[cur.id])return;const r=await ask('Auf Vorlage zurücksetzen?','„'+(cur.name||'Schiff')+'“ wird wieder zur Grundvorlage. Gespeichert wird erst, wenn du auf Speichern tippst.',[['reset','Zurücksetzen','warn'],['cancel','Abbrechen']]);
+ if(r.k!=='reset')return;if(prevOn)endPreview(false);panel('pList',false);const H=TPL[cur.id]();H.status=cur.status==='abgenommen'?'entwurf':H.status;await openProfile(cur.id,H,true);renderList();toast('Vorlage geladen. Speichern nicht vergessen.')};
+async function newEmpty(){
+ panel('pList',false);const r=await ask('Neues Schiff','Welcher Typ? Der Rumpf passt sich grob an, Aufbauten kommen keine dazu.',[...TYPE_ORDER.map(t=>[t,TYPES[t],t==='frachter'?'go':'']),['cancel','Abbrechen']]);
+ if(!TPL[r.k])return;const H=TPL[r.k]();H.parts=[];H.id='eigen-'+Date.now().toString(36);H.status='entwurf';H.name='Neu: '+TYPES[r.k];
+ if(await openProfile(H.id,H))toast('Leerer Rumpf. Länge und Form rechts einstellen, Teile aus der Leiste ziehen.')}
+$('newEmpty').onclick=newEmpty;
+$('dupB').onclick=async()=>{const H=clone(cur);H.id='eigen-'+Date.now().toString(36);H.name=(cur.name||'Schiff')+' Kopie';H.status='entwurf';panel('pList',false);if(await openProfile(H.id,H))toast('Kopie angelegt. Speichern nicht vergessen.')};
+let delArm=0;$('delB').onclick=async()=>{if(TYPE_ORDER.includes(cur.id))return;if(Date.now()-delArm>4000){delArm=Date.now();$('delNote').textContent='Nochmal tippen, um „'+cur.name+'“ endgültig zu löschen.';return}
+ const id=cur.id;delete store[id];try{localStorage.removeItem('werft-v1-'+id)}catch(e){}dirtyIds.delete(id);if(db){try{await db.doc('profile/'+id).delete()}catch(e){}}dropDraft(id);panel('pList',false);await openProfile('frachter',null,true);toast('Gelöscht')};
+
+// Daten
+$('exCur').onclick=()=>{$('exTxt').value=JSON.stringify(expData(false),null,1)};
+$('exAll').onclick=()=>{$('exTxt').value=JSON.stringify(expData(true),null,1)};
+$('exCopy').onclick=async()=>{if(!$('exTxt').value)$('exCur').onclick();try{await navigator.clipboard.writeText($('exTxt').value);$('imNote').textContent='Kopiert.'}catch(e){$('exTxt').select();$('imNote').textContent='Kopieren ging nicht automatisch. Der Text ist markiert, bitte selbst kopieren.'}};
+function shipList(v){return(Array.isArray(v)?v:v&&Array.isArray(v.schiffe)?v.schiffe:[v]).filter(x=>x&&Array.isArray(x.parts)&&+x.len>0)}
+async function importShips(text){
+ let v;try{v=JSON.parse(text)}catch(e){$('imNote').textContent='Das ist keine Schiffsdatei.';return}
+ const L=shipList(v);if(!L.length){$('imNote').textContent='In der Datei ist kein Schiff.';return}
+ if(!(await leaveOk()))return;
+ const made=[];let n=0;
+ for(const x of L){const H=normalize(clone(x));H.id='eigen-'+Date.now().toString(36)+(n++);H.name=String(x.name||TYPES[H.typ]||'Schiff').slice(0,34)+' (importiert)';H.status='entwurf';if(!TYPES[H.typ])H.typ='eigen';H.kind=KIND[H.typ];made.push(H)}
+ for(const H of made.slice(1)){try{await writeShip(H)}catch(e){}}
+ await openProfile(made[0].id,made[0],true);
+ $('imNote').textContent=made.length===1?'„'+made[0].name+'“ ist geladen. Tippe auf Speichern, um es zu behalten.':made.length+' Schiffe importiert. „'+made[0].name+'“ ist offen und noch nicht gespeichert, die anderen sind gespeichert.';
+ toast(made.length===1?'Schiff importiert':made.length+' Schiffe importiert');renderList();
+}
+$('imB').onclick=()=>importShips($('exTxt').value);
+$('imFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>importShips(String(r.result));r.readAsText(f);e.target.value=''};
+const fname=s=>String(s||'Schiff').replace(/[^\wäöüÄÖÜß -]+/g,'').trim().replace(/\s+/g,'-').slice(0,60)||'Schiff';
+function expData(all){if(!all){const H=clone(cur);H.mast=mastTop(H);return{werft:FMT,schiffe:[H]}}const m=allProfiles(),o=[];for(const id in m){const H=m[id]?clone(m[id]):normalize(TPL[id]());H.mast=mastTop(H);o.push(H)}return{werft:FMT,schiffe:o}}
+async function saveFile(all){
+ const data=JSON.stringify(expData(all),null,1),name=(all?'Werft-alle-Schiffe':'Werft-'+fname(cur.name))+'.json';
+ let dl=null;try{dl=await window.claude?.use?.('downloads')}catch(e){}
+ if(dl){try{await dl.save({filename:name,data});$('imNote').textContent='Datei „'+name+'“ gesichert.';return}catch(e){if(e?.code==='declined'){$('imNote').textContent='Abgebrochen.';return}}}
+ if(!window.claude){ // eigenständige Werft: Teilen-Menü des Handys, sonst normaler Download
+  try{const file=new File([data],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});$('imNote').textContent='Geteilt: „'+name+'“.';return}}catch(e){if(e?.name==='AbortError'){$('imNote').textContent='Abgebrochen.';return}}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);$('imNote').textContent='Datei „'+name+'“ geladen.';return}catch(e){}
+ }
+ $('exTxt').value=data;$('exTxt').closest('details').open=true;
+ try{await navigator.clipboard.writeText(data);$('imNote').textContent='Datei geht hier nicht. Das Schiff ist stattdessen als Text kopiert, du kannst es so verschicken.'}catch(e){$('imNote').textContent='Datei geht hier nicht. Der Text steht unten, bitte markieren und kopieren.'}
+}
+$('exFile').onclick=()=>saveFile(false);$('exAllF').onclick=()=>saveFile(true);
+$('sndB').onclick=()=>{sound=!sound;try{localStorage.setItem('werft-snd',sound?'1':'0')}catch(e){}$('sndB').setAttribute('aria-pressed',sound);$('sndB').textContent='Einrast-Klick '+(sound?'an':'aus');unlockAudio()};
+$('sndB').setAttribute('aria-pressed',sound);$('sndB').textContent='Einrast-Klick '+(sound?'an':'aus');
+
+// ---------------- Foto-Hilfslinie (nur auf dem Gerät) ----------------
+const photo={on:false,op:.45,sc:1,x:0,y:0,flip:false,aspect:3,tex:null};
+function photoKey(){return'werft-foto-'+cur.id}
+function loadPhoto(){
+ if(photoMesh){scene.remove(photoMesh);disposeTree(photoMesh);photoMesh=null}photo.on=false;$('bPhoto').classList.remove('has');
+ let s=null;try{s=JSON.parse(localStorage.getItem(photoKey()))}catch(e){}
+ if(s&&s.img){Object.assign(photo,s.cfg||{});setPhotoImg(s.img,false)}syncPhotoUI();
+}
+function setPhotoImg(url,store){
+ const img=new Image();img.onload=()=>{
+  const tex=new THREE.Texture(img);tex.needsUpdate=true;photo.aspect=img.width/img.height;
+  if(photoMesh){scene.remove(photoMesh);disposeTree(photoMesh)}
+  photoMesh=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:tex,transparent:true,opacity:photo.op,depthTest:false,depthWrite:false}));photoMesh.renderOrder=20;photoMesh.rotation.y=Math.PI/2;scene.add(photoMesh);photo.on=true;fitPhoto();
+  if(store)savePhoto(url);
+ };img.src=url;
+}
+function fitPhoto(){if(!photoMesh)return;const w=cur.len*1.1*photo.sc;photoMesh.scale.set(w*(photo.flip?-1:1),w/photo.aspect,1);photoMesh.position.set(cur.beam*2,cur.fb+4+photo.y,photo.x);photoMesh.material.opacity=photo.op;dirty=true}
+function savePhoto(url){try{localStorage.setItem(photoKey(),JSON.stringify({img:url||JSON.parse(localStorage.getItem(photoKey())||'{}').img,cfg:{op:photo.op,sc:photo.sc,x:photo.x,y:photo.y,flip:photo.flip}}))}catch(e){toast('Foto ist zu groß für den Gerätespeicher. Es bleibt nur bis zum Neuladen.')}}
+function syncPhotoUI(){for(const[k,id,u,d]of[['op','phOp','',2],['sc','phSc','',2],['x','phX',' m',1],['y','phY',' m',1]]){$(id).value=photo[k];$(id+'O').textContent=k==='op'?Math.round(photo.op*100)+' %':k==='sc'?Math.round(photo.sc*100)+' %':de(photo[k],d)+u}}
+$('phFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);Object.assign(photo,{sc:1,x:0,y:0,flip:false});setPhotoImg(c.toDataURL('image/jpeg',.78),true);syncPhotoUI();setView('side');toast('Foto liegt unter der Seitenansicht')};im.src=r.result};r.readAsDataURL(f);e.target.value=''};
+for(const[k,id]of[['op','phOp'],['sc','phSc'],['x','phX'],['y','phY']]){$(id).oninput=()=>{photo[k]=+$(id).value;syncPhotoUI();fitPhoto()};$(id).onchange=()=>savePhoto()}
+$('phFlip').onclick=()=>{photo.flip=!photo.flip;fitPhoto();savePhoto()};
+$('phDel').onclick=()=>{try{localStorage.removeItem(photoKey())}catch(e){}if(photoMesh){scene.remove(photoMesh);disposeTree(photoMesh);photoMesh=null}photo.on=false;dirty=true;toast('Foto entfernt')};
+
+// ---------------- Claude in der Werft ----------------
+var prevOn=false;let sample=null,dict=null,aiBusy=false,prevChanged=new Set(),prevBase=null,aiInit=false;
+const CHIPS=['Bau ihm eine Kanone auf den Bug','Zweiter Schornstein dahinter','Masten 3 m höher','Rettungsboote achtern dazu','Brücke einen Stock höher','Flak aufs Achterdeck'];
+async function initAI(){
+ if(aiInit)return;aiInit=true;
+ $('aiChips').innerHTML=CHIPS.map(c=>`<button>${esc(c)}</button>`).join('');$('aiChips').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('aiIn').value=b.textContent;$('aiIn').focus()});
+ $('aiNote').textContent='Verbinde mit Claude …';
+ try{sample=await window.claude?.use?.('sample')}catch(e){sample=null}
+ try{dict=await window.claude?.use?.('dictation')}catch(e){dict=null}
+ $('aiNote').textContent=sample?(dict?'':'Sprechen: auf iPhone und iPad das Mikrofon der Tastatur nutzen.'):'Claude ist hier gerade nicht erreichbar. Öffne die Werft in der Claude-App oder auf claude.ai.';
+ $('aiGo').disabled=!sample;
+ if(dict){$('aiMic').hidden=false;let on=false;dict.onPartial(({text})=>{$('aiIn').value=(base+' '+text).trim()});let base='';dict.onFinal(({text})=>{base=(base+' '+text).trim();$('aiIn').value=base});
+  dict.onState(({state})=>{on=state==='listening';$('aiMic').textContent=on?'Fertig':'Sprechen';$('aiMic').setAttribute('aria-pressed',on)});
+  $('aiMic').onclick=()=>{if(on){dict.stop()}else{base=$('aiIn').value.trim();dict.start().catch(e=>{if(e?.code==='not_granted'){$('aiMic').hidden=true;$('aiNote').textContent='Mikrofon nicht freigegeben. Tippen oder das Mikrofon der Tastatur nutzen.'}})}}}
+}
+function shipFacts(H){
+ const F=HF(H);
+ return{laenge:H.len,breite:H.beam,freibord:H.fb,tiefgang:H.dr,deckshoehe_bug:r1(F.top(-H.len/2+3)),deckshoehe_mitte:r1(F.top(0)),deckshoehe_heck:r1(F.top(H.len/2-3)),bug_z:r1(-H.len/2),heck_z:r1(H.len/2),
+  teile:H.parts.map(p=>{const o={id:p.id,t:p.t,z:p.z,x:p.x,y:p.y,ry:p.ry};for(const k of CAT[p.t].dims)o[k]=p[k];if(p.sym!=null&&CAT[p.t].sym)o.sym=p.sym;if(p.t==='mast')o.sal=p.sal;o.oben=r1((p.t==='back'?F.top(p.z):p.y)+(p.h||0));return o})};
+}
+function aiPrompt(H,req){
+ const cat=Object.entries(CAT).filter(([t])=>forKind(t,H.kind)).map(([t,c])=>`${t} (${c.n}): Maße ${c.dims.join(', ')}${c.sym?', sym 0/1 = paarweise an beiden Seiten mit Abstand x':''}`).join('\n');
+ return`Du bist der Schiffbaumeister in der „Werft“, einem Baukasten für Spielfiguren eines Brettspiels um U-Boote. Die Schiffe sind einfache Spielmodelle aus Bauteilen.
+${H.kind==='u'?'Dieses Modell ist das U-Boot der Spieler (Typ VII), kein Zielschiff. ':''}Der Spieler möchte eine Änderung. Ändere NUR das, worum er bittet. Alles andere bleibt genau gleich.
+
+Koordinaten (Meter): z längs, Bug bei ${r1(-H.len/2)} (negativ), Heck bei ${r1(H.len/2)} (positiv), Mitte 0. x quer, Steuerbord positiv, Mittellinie 0. y = Höhe der Unterkante über der Wasserlinie. ry = Drehung in Grad, 0 zeigt zum Bug, 180 nach achtern. Teile stehen auf dem Deck oder auf Aufbauten. Lässt du y weg, setzt die Werft das Teil automatisch auf die Fläche darunter (empfohlen bei neuen Teilen). „oben“ ist die Oberkante eines Teils.
+„Bug“ heißt vorn (kleines z), „Heck“/„achtern“ hinten (großes z), „mittschiffs“ um z=0. Ein Geschütz auf dem Bug steht etwa 6–12 % der Länge hinter der Bugspitze, auf der Back, falls vorhanden.
+
+Bauteile:
+${cat}
+back = erhöhtes Deck am Bug oder Heck, folgt der Rumpfform (nur z, l, h).
+
+Rumpf-Felder: len, beam, fb (Freibord), dr (Tiefgang), sheer (Deckssprung), bow (gerade|ausfallend|klipper), stern (kreuzer|spiegel|rund), hc/sc/fc (Farben als #rrggbb).
+
+Aktuelles Schiff „${H.name}“ (${TYPES[H.typ]||H.typ}):
+${JSON.stringify(shipFacts(H))}
+
+Wunsch des Spielers: „${req}“
+
+Antworte NUR mit JSON in dieser Form:
+{"antwort":"ein kurzer deutscher Satz, was du geändert hast","ops":[...]}
+Mögliche ops:
+{"op":"add","part":{"t":"geschuetz","z":-50,"x":0,"ry":0,"l":3.2}}
+{"op":"set","id":"p3","f":{"h":9}}
+{"op":"del","id":"p7"}
+{"op":"rumpf","f":{"len":130}}
+Wenn der Wunsch unklar ist oder nicht zum Baukasten passt, gib "ops":[] und erkläre kurz in "antwort", was möglich ist.`;
+}
+function applyOps(H0,ops){
+ const H=clone(H0),F0=HF(H),changed=new Set(),removed=[];let hullCh=false;
+ for(const o of(Array.isArray(ops)?ops:[])){
+  if(!o||typeof o!=='object')continue;
+  if(o.op==='add'&&o.part&&CAT[o.part.t]&&forKind(o.part.t,H.kind)){const c=CAT[o.part.t],p=Object.assign({id:nextId(H),t:o.part.t,x:0,y:null,ry:0},clone(c.d));
+   for(const k of[...c.dims,'z','x','y','ry','sym','sal','sh'])if(o.part[k]!=null&&isFinite(+o.part[k]))p[k]=+o.part[k];
+   p.z=clamp(p.z,-H.len/2,H.len/2);p.x=clamp(p.x,-H.beam,H.beam);H.parts.push(p);changed.add(p.id)}
+  else if(o.op==='set'){const p=H.parts.find(q=>q.id===o.id);if(!p||!o.f)continue;for(const k in o.f){if(['id','t'].includes(k))continue;const v=+o.f[k];if(isFinite(v)){if(DIM[k])p[k]=clamp(v,DIM[k][1],DIM[k][2]*1.5);else p[k]=v}}changed.add(p.id)}
+  else if(o.op==='del'){const i=H.parts.findIndex(q=>q.id===o.id);if(i>=0){removed.push(H.parts[i]);H.parts.splice(i,1)}}
+  else if(o.op==='rumpf'&&o.f){for(const k of['len','beam','fb','dr','sheer'])if(o.f[k]!=null&&isFinite(+o.f[k]))H[k]=+o.f[k];for(const k of['bow','stern'])if(o.f[k])H[k]=o.f[k];for(const k of['hc','sc','fc'])if(/^#[0-9a-f]{6}$/i.test(o.f[k]||''))H[k]=o.f[k];hullCh=true}
+ }
+ normalize(H);const F=HF(H);
+ for(const p of H.parts){if(changed.has(p.id)&&(p.y==null||!isFinite(p.y)))placeY(H,F,p)}
+ for(const p of H.parts)if(changed.has(p.id)&&p.t==='back')p.y=r1(F.top(p.z));
+ if(hullCh)for(const p of H.parts){if(p.t==='back')p.y=r1(F.top(p.z))}
+ return{H,changed,removed,hullCh};
+}
+async function askAI(){
+ const req=$('aiIn').value.trim();if(!req||aiBusy||!sample||prevOn)return;
+ aiBusy=true;$('aiGo').disabled=true;$('aiOut').className='';$('aiOut').textContent='Claude schaut sich das Schiff an …';
+ try{
+  const v=await sample.json(aiPrompt(cur,req),{modelTier:'default'});
+  const ops=v?.ops||[];const say=String(v?.antwort||'').slice(0,300);
+  if(!ops.length){$('aiOut').textContent=say||'Keine Änderung.';return}
+  const r=applyOps(cur,ops);startPreview(r,say);$('aiOut').textContent=say;panel('pAI',false);
+ }catch(e){$('aiOut').className='err';$('aiOut').textContent=e?.code==='rate_limited'?'Claude braucht kurz Pause. Gleich nochmal versuchen.':e?.code==='not_granted'?'Claude wurde für diese Seite nicht freigegeben.':'Das hat nicht geklappt. Bitte nochmal versuchen.'}
+ finally{aiBusy=false;$('aiGo').disabled=!sample}
+}
+$('aiGo').onclick=askAI;
+$('aiIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();askAI()}});
+let ghost=null;
+function startPreview(r,say){
+ prevBase=JSON.stringify(cur);prevOn=true;prevChanged=r.changed;cur=r.H;sel=null;rebuild();renderInsp();
+ if(r.removed.length){ghost=new THREE.Group();const F=HF(cur),C=mats(cur);for(const p of r.removed){const o=buildPart(p,cur,F,C);o.traverse(m=>{if(m.material){m.material=m.material.clone();m.material.transparent=true;m.material.opacity=.35;m.material.color.setHex(0xd4471f)}});ghost.add(o)}scene.add(ghost)}
+ const n=r.changed.size,d=r.removed.length;
+ $('prevT').textContent=(say||'Vorschau')+' '+[n?n+(n===1?' Teil neu oder geändert':' Teile neu oder geändert'):'',d?d+' entfernt':'',r.hullCh?'Rumpf geändert':''].filter(Boolean).join(', ').replace(/^(.*?) (\d)/,'$1 · $2');
+ $('prev').classList.add('on');$('hint').style.visibility='hidden';updUndo();
+ // Kamera auf das Geänderte richten
+ const p=cur.parts.find(q=>r.changed.has(q.id));if(p&&view==='3d'){orb.t.set(p.x,p.y,p.z)}dirty=true;
+}
+function endPreview(ok){
+ if(!prevOn)return;prevOn=false;$('prev').classList.remove('on');$('hint').style.visibility='';
+ if(ghost){scene.remove(ghost);disposeTree(ghost);ghost=null}
+ const after=JSON.stringify(cur);cur=JSON.parse(prevBase);lastJ=prevBase;
+ if(ok){cur=JSON.parse(after);commit();toast('Übernommen. Rückgängig geht jederzeit.')}else toast('Verworfen');
+ prevChanged=new Set();rebuild();renderInsp();updUndo();
+}
+$('prevOk').onclick=()=>endPreview(true);$('prevNo').onclick=()=>endPreview(false);
+
+// ---------------- Übersichtsblatt ----------------
+let OR=null;
+function shot(H,{sil=false,span,yTop=40,yBot=-12,px=1000}={}){
+ if(!OR){OR=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});OR.localClippingEnabled=true}
+ const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xeef3f5,0x4a4038,.9));const dl=new THREE.DirectionalLight(0xffffff,.7);dl.position.set(80,100,-40);sc.add(dl);
+ const g=buildShip(H);sc.add(g);
+ if(sil){const m=new THREE.MeshBasicMaterial({color:0x1b2124,side:THREE.DoubleSide});sc.overrideMaterial=m}
+ const sp=span||H.len*1.08,hgt=yTop-yBot,w=px,h=Math.round(px*hgt/sp);
+ const cam=new THREE.OrthographicCamera(-sp/2,sp/2,yTop,yBot,-1000,1000);cam.position.set(500,0,0);cam.lookAt(0,0,0);
+ OR.setPixelRatio(1);OR.setSize(w,h,false);OR.setClearColor(0x000000,0);OR.render(sc,cam);const url=OR.domElement.toDataURL('image/png');
+ disposeTree(g);return url;
+}
+async function openSheet(){
+ flush();$('sheet').classList.add('on');
+ if(db){try{const snap=await db.collection('profile').get();snap.docs.forEach(d=>{if(d.id!==cur.id)store[d.id]={data:d.data()}})}catch(e){}}
+ drawSheet();
+}
+function drawSheet(){
+ const m=allProfiles(),list=Object.keys(m).map(id=>normalize(clone(m[id]||TPL[id]())));
+ const maxL=Math.max(...list.map(H=>H.len)),span=maxL*1.06,yTop=Math.max(30,...list.map(H=>mastTop(H)+4)),yBot=-Math.max(...list.map(H=>H.dr))-2;
+ let c='';
+ for(const H of list){const u=shot(H,{sil:true,span,yTop,yBot,px:1100});c+=`<div class="cr"><div><b>${esc(H.name)}</b><small>${de(H.len,0)} m · Mast ${de(mastTop(H))} m</small></div><div class="pic"><img alt="Silhouette ${esc(H.name)}" src="${u}"><i class="wl" style="top:${(yTop/(yTop-yBot)*100).toFixed(2)}%"></i></div></div>`}
+ const ticks=[];for(let m2=0;m2<=span;m2+=10)ticks.push(m2);
+ c+=`<div class="scale"><span>Maßstab</span><div class="bar">${ticks.map(t=>`<i style="left:${(t/span*100).toFixed(2)}%"></i>${t%50===0?`<span style="left:${(t/span*100).toFixed(2)}%">${t} m</span>`:''}`).join('')}</div></div>`;
+ $('cmp').innerHTML=c;
+ let k='';
+ for(const H of list){const u=shot(H,{yTop:mastTop(H)+3,yBot:-H.dr-1.5,px:900});const cnt={};H.parts.forEach(p=>cnt[CAT[p.t].n]=(cnt[CAT[p.t].n]||0)+(CAT[p.t].sym&&p.sym?2:1));
+  const ok=H.status==='abgenommen',saved=!!store[H.id];
+  k+=`<article class="card"><div class="im"><img alt="Seitenansicht ${esc(H.name)}" src="${u}"></div><div class="bd"><h3>${esc(H.name)}<span class="tag${ok?' ok':''}">${ok?'Abgenommen':saved?'Entwurf':'Vorlage'}</span></h3>
+  <dl class="kv"><dt>Typ in der App</dt><dd>${esc(TYPES[H.typ]||H.typ)}</dd>${H.klasse?`<dt>Klasse</dt><dd>${esc(H.klasse)}</dd>`:''}<dt>Länge × Breite</dt><dd>${de(H.len)} × ${de(H.beam)} m</dd><dt>Freibord / Tiefgang</dt><dd>${de(H.fb)} / ${de(H.dr)} m</dd><dt>Mastspitze</dt><dd>${de(mastTop(H))} m</dd>${H.brt?`<dt>Größe</dt><dd>${de(H.brt,0)} BRT</dd>`:''}<dt>Bug / Heck</dt><dd>${BOWS[H.bow]} / ${STERNS[H.stern]}</dd></dl>
+  <div class="parts">${Object.entries(cnt).map(([n,v])=>v+'× '+esc(n)).join(' · ')}</div>
+  <div class="btns"><button class="bt s" data-ed="${esc(H.id)}">Bearbeiten</button><button class="bt s${ok?'':' go'}" data-ok="${esc(H.id)}" aria-pressed="${ok}">${ok?'Abnahme zurücknehmen':'Abnehmen'}</button></div></div></article>`}
+ $('cards').innerHTML=k;
+ $('cards').querySelectorAll('[data-ed]').forEach(b=>b.onclick=async()=>{$('sheet').classList.remove('on');if(b.dataset.ed!==cur.id)await openProfile(b.dataset.ed)});
+ $('cards').querySelectorAll('[data-ok]').forEach(b=>b.onclick=async()=>{const id=b.dataset.ok;const base=clone(store[id]?.data||(id===cur.id&&!store[id]?cur:null)||normalize(TPL[id]()));base.status=base.status==='abgenommen'?'entwurf':'abgenommen';
+  try{await writeShip(base)}catch(e){toast('Hat nicht geklappt');return}if(id===cur.id){cur.status=base.status;lastJ=JSON.stringify(cur);renderInsp()}toast(base.status==='abgenommen'?'Abgenommen':'Abnahme zurückgenommen');drawSheet()});
+}
+$('bSheet').onclick=openSheet;$('shClose').onclick=()=>$('sheet').classList.remove('on');$('shPrint').onclick=drawSheet;
+
+// Tastatur (iPad mit Tastatur, Computer)
+addEventListener('keydown',e=>{
+ if(e.target.matches('input,textarea,select'))return;
+ if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){e.preventDefault();(e.shiftKey?$('redo'):$('undo')).onclick();return}
+ const p=sel&&cur.parts.find(q=>q.id===sel);if(!p||prevOn)return;
+ if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();partAct(p,'del');return}
+ const st=e.shiftKey?2:.5,F=HF(cur);let mv=true;
+ if(e.key==='ArrowLeft')p.z=r1(p.z+(view==='side'?st:-st));else if(e.key==='ArrowRight')p.z=r1(p.z-(view==='side'?st:-st));else if(e.key==='ArrowUp')p.x=r1(p.x+st);else if(e.key==='ArrowDown')p.x=r1(p.x-st);else mv=false;
+ if(mv){e.preventDefault();if(p.t!=='back')placeY(cur,F,p);else p.y=r1(F.top(p.z));rebuildPart(p.id);commit();renderInspLive()}
+});
+addEventListener('pagehide',()=>{flush()});
+addEventListener('beforeunload',e=>{flush()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
+
+// ---------------- Start ----------------
+function start(d){
+ renderPal();
+ if(typeof THREE==='undefined'){insp.innerHTML='<h2>3D lädt nicht</h2><p class="sub">Die 3D-Bibliothek konnte nicht geladen werden. Bitte die Seite neu laden.</p>';return}
+ if(d&&d.cur){try{cur=normalize(d.cur);lastJ=d.last||JSON.stringify(cur);undoS=d.undo||[];if(d.dirty)dirtyIds.add(cur.id)}catch(e){}}
+ initGL();resetCam();if(d&&d.view)setView(d.view);rebuild();renderInsp();updTitle();updUndo();loadPhoto();
+ window.claude?.hot?.snapshot?.(()=>({cur:prevOn?JSON.parse(prevBase):cur,last:lastJ,undo:undoS.slice(-30),view,dirty:dirtyIds.size>0}));
+ initDB();
+}
+window.__W={cam(x,y,z,r,th,ph){orb.t.set(x,y,z);orb.r=r;if(th!=null)orb.th=th;if(ph!=null)orb.ph=ph;dirty=true},get cur(){return cur},set cur(v){cur=v},TPL,normalize,applyOps,aiPrompt,shot,openProfile,setView,addPart,select,rebuild,mastTop,HF,supportTop,commit,get undo(){return undoS},startPreview,endPreview,openSheet,get store(){return store}};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+<script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body>
+</html>
