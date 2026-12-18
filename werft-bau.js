@@ -311,10 +311,10 @@ const BUILD={
  laufsteg(p,C,g){bx(g,p.w,.15,p.l,C.dark,0,p.h,0);const n=Math.max(2,Math.round(p.l/7));for(let i=0;i<=n;i++)cy(g,.09,.09,p.h,C.dark,0,p.h/2,-p.l/2+p.l*i/n,6);bx(g,.06,.06,p.l,C.dark,p.w/2,p.h+.9,0);bx(g,.06,.06,p.l,C.dark,-p.w/2,p.h+.9,0)},
  geschuetz(p,C,g){const s=p.l/3.2,G=C.gun,D=C.dark,B=C.brass,shield=p.sh!==0,rx=(o,a)=>{o.rotation.x=a;return o};
   cy(g,.62*s,.72*s,.22*s,G,0,.11*s,0,20);cy(g,.66*s,.66*s,.05*s,D,0,.24*s,0,20);cy(g,.26*s,.36*s,.62*s,G,0,.55*s,0,14);
-  const top=new THREE.Group();top.position.y=.86*s;g.add(top);
+  const top=new THREE.Group();top.position.y=.86*s;top.userData.k='turn';g.add(top);
   cy(top,.5*s,.5*s,.08*s,G,0,.04*s,0,18);bx(top,.62*s,.22*s,.9*s,G,0,.18*s,.1*s);
   for(const x of[-.3*s,.3*s]){bx(top,.07*s,.62*s,.7*s,G,x,.5*s,-.02*s);cy(top,.11*s,.11*s,.1*s,D,x*1.2,.62*s,0,10).rotation.z=Math.PI/2}
-  const el=new THREE.Group();el.position.set(0,.62*s,0);el.rotation.x=.05;top.add(el);
+  const el=new THREE.Group();el.position.set(0,.62*s,0);el.rotation.x=.05;el.userData.k='elev';top.add(el);
   const L=3.5*s;rx(cy(el,.065*s,.1*s,L,D,0,0,-L/2+.1*s,14),-Math.PI/2);
   rx(cy(el,.1*s,.1*s,.16*s,D,0,0,-L+.12*s,14),-Math.PI/2);
   rx(cy(el,.17*s,.17*s,1.25*s,G,0,0,-.35*s,14),-Math.PI/2);
@@ -332,13 +332,13 @@ const BUILD={
   cy(g,.42*s,.48*s,.1*s,G,0,.05*s,0,16);
   for(let k=0;k<3;k++){const a=k*2.094+.5,l=bx(g,.07*s,.08*s,.42*s,D,Math.sin(a)*.25*s,.13*s,Math.cos(a)*.25*s);l.rotation.y=a}
   cy(g,.1*s,.15*s,.62*s,G,0,.41*s,0,12);
-  const t=new THREE.Group();t.position.y=.74*s;g.add(t);
+  const t=new THREE.Group();t.position.y=.74*s;t.userData.k='turn';g.add(t);
   cy(t,.24*s,.24*s,.07*s,D,0,0,0,16);bx(t,.38*s,.08*s,.34*s,G,0,.07*s,0);
   for(const x of[-.15*s,.15*s])bx(t,.05*s,.36*s,.22*s,G,x,.26*s,0);
   const shm=G.clone();shm.side=THREE.DoubleSide;
   const sh=new THREE.Mesh(new THREE.CylinderGeometry(.62*s,.62*s,.5*s,18,1,true,Math.PI-.85,1.7),shm);sh.position.set(0,.38*s,.3*s);t.add(sh);
   bx(t,.03*s,.12*s,.5*s,D,0,.66*s,-.24*s);
-  const e=new THREE.Group();e.position.set(0,.4*s,0);e.rotation.x=.38;t.add(e);
+  const e=new THREE.Group();e.position.set(0,.4*s,0);e.rotation.x=.38;e.userData.k='elev';t.add(e);
   cy(e,.04*s,.04*s,.36*s,D,0,0,0,8).rotation.z=Math.PI/2;
   bx(e,.13*s,.15*s,.62*s,G,0,0,-.02*s);
   rx(cy(e,.045*s,.045*s,.42*s,D,0,-.03*s,-.48*s,10),-Math.PI/2);
@@ -375,7 +375,7 @@ const BUILD={
   rod(g,V3(0,H+1.1,pl/2*.97),V3(0,H+.05,pl/2*.4),.025,D);
   for(let i=0;i<3;i++)bx(g,hw*1.2,.04,.03,D,0,H*.25+i*.22,l/2*.9-.05);
  },
- sehrohr(p,C,g){cy(g,.13,.22,.9,C.sup,0,.45,0,12);cy(g,.09,.09,p.h,C.dark,0,.9+p.h/2,0,10);cy(g,.06,.09,.3,C.win,0,.9+p.h+.15,0,10)},
+ sehrohr(p,C,g){cy(g,.13,.22,.9,C.sup,0,.45,0,12);const r=new THREE.Group();r.userData.k='rohr';g.add(r);cy(r,.09,.09,p.h,C.dark,0,.9+p.h/2,0,10);cy(r,.06,.09,.3,C.win,0,.9+p.h+.15,0,10)},
  peilrahmen(p,C,g){cy(g,.04,.04,p.h,C.dark,0,p.h/2,0,6);const t=new THREE.Mesh(new THREE.TorusGeometry(.42,.04,8,24),C.win);t.position.y=p.h+.42;t.rotation.y=Math.PI/2;g.add(t)},
  netzabweiser(p,C,g){const s=new THREE.Shape();s.moveTo(0,0);const n=7;for(let i=0;i<=n;i++){const t=i/n;s.lineTo(-t*p.l,t*p.h+.2+(i%2?.09:0))}s.lineTo(-p.l,p.h*.88);s.lineTo(0,-.12);s.closePath();const geo=new THREE.ExtrudeGeometry(s,{depth:.05,bevelEnabled:false});geo.rotateY(Math.PI/2);const o=new THREE.Mesh(geo,C.gun);o.position.set(-.025,0,p.l/2);g.add(o)},
  einstieg(p,C,g){cy(g,p.w/2-.03,p.w/2,.12,C.dark,0,.06,0,16)},
@@ -399,7 +399,7 @@ const BUILD={
   rod(g,V3(0,H,0),V3(-s*.45,0,0),.022,D)},
  tiefenruder(p,C,g,s){bx(g,p.w,.09,p.l,C.dark,0,0,0).rotation.z=s*.05},
  ruder(p,C,g){bx(g,.1,p.h,p.l,C.dark,0,p.h/2,0)},
- schraube(p,C,g){const r=p.w/2,w=cy(g,.08,.08,p.l,C.gun,0,0,-p.l/2,8);w.rotation.x=Math.PI/2;const pr=new THREE.Group();g.add(pr);for(let k=0;k<3;k++){const bl=new THREE.Mesh(new THREE.BoxGeometry(r*.6,r*1.25,.06),C.brass);bl.position.set(Math.sin(k*2.094)*r*.65,Math.cos(k*2.094)*r*.65,0);bl.rotation.set(0,.5,-k*2.094);pr.add(bl)}const hb=new THREE.Mesh(new THREE.SphereGeometry(.14,8,6),C.brass);pr.add(hb)},
+ schraube(p,C,g){const r=p.w/2,w=cy(g,.08,.08,p.l,C.gun,0,0,-p.l/2,8);w.rotation.x=Math.PI/2;const pr=new THREE.Group();pr.userData.k='prop';g.add(pr);for(let k=0;k<3;k++){const bl=new THREE.Mesh(new THREE.BoxGeometry(r*.6,r*1.25,.06),C.brass);bl.position.set(Math.sin(k*2.094)*r*.65,Math.cos(k*2.094)*r*.65,0);bl.rotation.set(0,.5,-k*2.094);pr.add(bl)}const hb=new THREE.Mesh(new THREE.SphereGeometry(.14,8,6),C.brass);pr.add(hb)},
  wabo(p,C,g){const w=p.w||1.8;bx(g,w,.15,p.l,C.dark,0,.7,0);for(const x of[-w/2,w/2])bx(g,.12,.7,p.l,C.dark,x,.35,0);const n=Math.max(2,Math.floor(p.l/.75));for(let i=0;i<n;i++){const d=cy(g,.32,.32,w*.82,C.gun,0,1.1,-p.l/2+.4+i*(p.l-.8)/Math.max(1,n-1),10);d.rotation.z=Math.PI/2}}
 };
 function buildPart(p,H,F,C){
@@ -427,6 +427,6 @@ function stands(H0){const H=autoY(normalize(clone(H0))),F=HF(H),f=t=>H.parts.fin
 function r2(v){return Math.round(v*100)/100}
 // Spieldaten, die die App aus einem Profil braucht (auch für neue Schiffstypen ohne App-Update)
 function info(H0){const H=normalize(clone(H0));return{id:H.id,name:H.name,typ:H.typ,kind:H.kind,brt:H.brt||0,len:H.len,beam:H.beam,fb:H.fb,dr:H.dr,mast:mastTop(autoY(H))||H.mast||0,status:H.status}}
-const api=1,bau='0.8';
+const api=1,bau='0.8.1';
 window.WerftBau={api,bau,stands,info,D2R,clamp,sm3,lerp,r1,de,esc,clone,FMT,DIM,CAT,forKind,ICON,TYPES,KIND,BOWS,STERNS,HCOL,SCOL,P,mk,TPL,TYPE_ORDER,subProf,HFu,HF,hexRGB,hullGeom,subHullGeom,deckGeom,raisedGeom,topOf,supportTop,placeY,riders,autoY,mastTop,normalize,nextId,MATC,mats,L2C,bx,rod,V3,cy,BUILD,buildPart,buildShip,disposeTree,L2};
 })();
