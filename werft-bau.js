@@ -140,7 +140,7 @@ const TPL={
   P('netzabweiser',{z:-32.2,l:1.8,h:1.2}),
   P('einstieg',{z:-21}),P('einstieg',{z:-15.5}),P('einstieg',{z:8}),P('einstieg',{z:17}),
   P('poller',{z:-24.7}),P('poller',{z:20.3}),
-  P('draht',{z:-31.5,y:4,l:27.4,dy:.92}),P('draht',{z:-.4,y:4.55,l:31.9,dy:-1.95}),
+  P('draht',{z:-29.5,y:3.95,l:25.4,dy:.97}),P('draht',{z:-.4,y:4.55,l:33.3,dy:-2.7}),
   P('tiefenruder',{z:-26.5,x:2,y:-2.3,w:1.5,l:.95}),P('tiefenruder',{z:30.6,x:1.6,y:-1.25,w:1.7,l:1.3}),
   P('ruder',{z:32.6,y:-2.65,h:2.1,l:1.6}),P('schraube',{z:30.2,x:.95,y:-1.55,w:1.1,l:3.4})])}
 };
@@ -375,8 +375,8 @@ const BUILD={
   rod(g,V3(0,H+1.1,pl/2*.97),V3(0,H+.05,pl/2*.4),.025,D);
   for(let i=0;i<3;i++)bx(g,hw*1.2,.04,.03,D,0,H*.25+i*.22,l/2*.9-.05);
  },
- sehrohr(p,C,g){cy(g,.13,.22,.9,C.sup,0,.45,0,12);const r=new THREE.Group();r.userData.k='rohr';g.add(r);cy(r,.09,.09,p.h,C.dark,0,.9+p.h/2,0,10);cy(r,.06,.09,.3,C.win,0,.9+p.h+.15,0,10)},
- peilrahmen(p,C,g){cy(g,.04,.04,p.h,C.dark,0,p.h/2,0,6);const t=new THREE.Mesh(new THREE.TorusGeometry(.42,.04,8,24),C.win);t.position.y=p.h+.42;t.rotation.y=Math.PI/2;g.add(t)},
+ sehrohr(p,C,g){const dn=p.dn||0;cy(g,.13,.22,.9+dn,C.sup,0,(.9-dn)/2,0,12);if(dn)cy(g,.27,.27,.06,C.dark,0,-dn+.03,0,14);const r=new THREE.Group();r.userData.k='rohr';g.add(r);cy(r,.09,.09,p.h,C.dark,0,.9+p.h/2,0,10);cy(r,.06,.09,.3,C.win,0,.9+p.h+.15,0,10)},
+ peilrahmen(p,C,g){const dn=p.dn||0;cy(g,.04,.04,p.h+dn,C.dark,0,(p.h-dn)/2,0,6);if(dn)cy(g,.09,.11,dn,C.sup,0,-dn/2,0,10);const t=new THREE.Mesh(new THREE.TorusGeometry(.42,.04,8,24),C.win);t.position.y=p.h+.42;t.rotation.y=Math.PI/2;g.add(t)},
  netzabweiser(p,C,g){const s=new THREE.Shape();s.moveTo(0,0);const n=7;for(let i=0;i<=n;i++){const t=i/n;s.lineTo(-t*p.l,t*p.h+.2+(i%2?.09:0))}s.lineTo(-p.l,p.h*.88);s.lineTo(0,-.12);s.closePath();const geo=new THREE.ExtrudeGeometry(s,{depth:.05,bevelEnabled:false});geo.rotateY(Math.PI/2);const o=new THREE.Mesh(geo,C.gun);o.position.set(-.025,0,p.l/2);g.add(o)},
  einstieg(p,C,g){cy(g,p.w/2-.03,p.w/2,.12,C.dark,0,.06,0,16)},
  poller(p,C,g){for(const z of[-.3,.3])cy(g,.08,.09,.32,C.dark,0,.16,z,8)},
@@ -386,7 +386,7 @@ const BUILD={
   const hd=new THREE.Group();hd.position.y=.24;g.add(hd);bx(hd,.38,.13,.16,C.gun,0,0,0);
   for(const x of[-.11,.11]){const t=cy(hd,.055,.05,.34,C.dark,x,.02,-.14,10);t.rotation.x=Math.PI/2;cy(hd,.06,.06,.04,C.win,x,.02,-.31,10).rotation.x=Math.PI/2}
   for(const x of[-.11,.11]){const e=cy(hd,.04,.045,.1,C.dark,x,.02,.12,8);e.rotation.x=Math.PI/2}},
- antenne(p,C,g){cy(g,.11,.14,.35,C.sup,0,.17,0,10);cy(g,.045,.05,p.h,C.dark,0,.35+p.h/2,0,8);for(const y of[.4,.75])cy(g,.07,.07,.05,C.dark,0,.35+p.h*y,0,8);cy(g,.06,.03,.16,C.boat,0,.43+p.h,0,8)},
+ antenne(p,C,g){const dn=p.dn||0;cy(g,.11,.14,.35+dn,C.sup,0,(.35-dn)/2,0,10);cy(g,.045,.05,p.h,C.dark,0,.35+p.h/2,0,8);for(const y of[.4,.75])cy(g,.07,.07,.05,C.dark,0,.35+p.h*y,0,8);cy(g,.06,.03,.16,C.boat,0,.43+p.h,0,8)},
  wimpel(p,C,g){cy(g,.03,.035,p.h,C.dark,0,p.h/2,0,6);const a=V3(0,p.h,0),b=V3(0,p.h*.25,p.l);rod(g,a,b,.008,C.dark);
   const n=Math.max(3,Math.round(p.l/.42)),tri=new THREE.Shape();tri.moveTo(-.11,0);tri.lineTo(.11,0);tri.lineTo(0,-.42);tri.closePath();const tg=new THREE.ShapeGeometry(tri);
   for(let i=1;i<=n;i++){const t=i/(n+1),m=new THREE.Mesh(tg,i%2?C.flag:C.flag2);m.position.lerpVectors(a,b,t);m.rotation.y=Math.PI/2;m.rotation.order='YXZ';m.rotation.x=.12;g.add(m)}},
@@ -402,10 +402,12 @@ const BUILD={
  schraube(p,C,g){const r=p.w/2,w=cy(g,.08,.08,p.l,C.gun,0,0,-p.l/2,8);w.rotation.x=Math.PI/2;const pr=new THREE.Group();pr.userData.k='prop';g.add(pr);for(let k=0;k<3;k++){const bl=new THREE.Mesh(new THREE.BoxGeometry(r*.6,r*1.25,.06),C.brass);bl.position.set(Math.sin(k*2.094)*r*.65,Math.cos(k*2.094)*r*.65,0);bl.rotation.set(0,.5,-k*2.094);pr.add(bl)}const hb=new THREE.Mesh(new THREE.SphereGeometry(.14,8,6),C.brass);pr.add(hb)},
  wabo(p,C,g){const w=p.w||1.8;bx(g,w,.15,p.l,C.dark,0,.7,0);for(const x of[-w/2,w/2])bx(g,.12,.7,p.l,C.dark,x,.35,0);const n=Math.max(2,Math.floor(p.l/.75));for(let i=0;i<n;i++){const d=cy(g,.32,.32,w*.82,C.gun,0,1.1,-p.l/2+.4+i*(p.l-.8)/Math.max(1,n-1),10);d.rotation.z=Math.PI/2}}
 };
+// Sehrohr, Antenne und Peilrahmen oben auf dem Turm: Sockel bis hinunter auf den Brückenboden führen
+function floorDrop(p,H){if(!/^(sehrohr|antenne|peilrahmen)$/.test(p.t))return p;const tu=H.parts.find(q=>q.t==='turm'&&Math.abs(p.z-q.z)<=q.l/2+.2&&Math.abs(p.y-(q.y+q.h))<.25);return tu?{...p,dn:+(p.y-(tu.y+tu.h*.66)).toFixed(2)}:p}
 function buildPart(p,H,F,C){
  const root=new THREE.Group();root.userData.pid=p.id;
  if(p.t==='back'){const m=new THREE.Mesh(raisedGeom(F,p.z-p.l/2,p.z+p.l/2,p.h),C.raised);root.add(m);const d=new THREE.Mesh(deckGeom({...F,hw:z=>F.hw(z),top:z=>F.top(z)+p.h},Math.max(p.z-p.l/2,-F.L/2),Math.min(p.z+p.l/2,F.L/2),.03,.96),C.deck);root.add(d);return root}
- const one=s=>{const g=new THREE.Group();BUILD[p.t](p,C,g,s);g.rotation.y=-(p.ry||0)*D2R;return g};
+ const pp=floorDrop(p,H),one=s=>{const g=new THREE.Group();BUILD[p.t](pp,C,g,s);g.rotation.y=-(p.ry||0)*D2R;return g};
  if(CAT[p.t].sym&&p.sym){const ax=Math.abs(p.x);const a=one(1);a.position.x=ax;const b=one(-1);b.position.x=-ax;root.add(a,b);root.position.set(0,p.y,p.z)}
  else{root.add(one(Math.sign(p.x)||1));root.position.set(p.x,p.y,p.z)}
  return root;
@@ -427,6 +429,6 @@ function stands(H0){const H=autoY(normalize(clone(H0))),F=HF(H),f=t=>H.parts.fin
 function r2(v){return Math.round(v*100)/100}
 // Spieldaten, die die App aus einem Profil braucht (auch für neue Schiffstypen ohne App-Update)
 function info(H0){const H=normalize(clone(H0));return{id:H.id,name:H.name,typ:H.typ,kind:H.kind,brt:H.brt||0,len:H.len,beam:H.beam,fb:H.fb,dr:H.dr,mast:mastTop(autoY(H))||H.mast||0,status:H.status}}
-const api=1,bau='0.8.1';
+const api=1,bau='0.8.2';
 window.WerftBau={api,bau,stands,info,D2R,clamp,sm3,lerp,r1,de,esc,clone,FMT,DIM,CAT,forKind,ICON,TYPES,KIND,BOWS,STERNS,HCOL,SCOL,P,mk,TPL,TYPE_ORDER,subProf,HFu,HF,hexRGB,hullGeom,subHullGeom,deckGeom,raisedGeom,topOf,supportTop,placeY,riders,autoY,mastTop,normalize,nextId,MATC,mats,L2C,bx,rod,V3,cy,BUILD,buildPart,buildShip,disposeTree,L2};
 })();
