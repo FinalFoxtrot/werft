@@ -351,8 +351,13 @@ const BUILD={
  },
  turm(p,C,g){const w=p.w,l=p.l,h=p.h,tw=C.sup,low=h*.66,sh=(hw,fr,af)=>{const s=new THREE.Shape();s.moveTo(-hw,af);s.lineTo(hw,af);s.lineTo(hw,fr-hw*1.2);s.quadraticCurveTo(hw,fr,0,fr+.05);s.quadraticCurveTo(-hw,fr,-hw,fr-hw*1.2);s.closePath();return s};
   const ex=(shape,d,m,y)=>{const geo=new THREE.ExtrudeGeometry(shape,{depth:d,bevelEnabled:false,curveSegments:10});geo.rotateX(-Math.PI/2);geo.translate(0,y,0);const o=new THREE.Mesh(geo,m);g.add(o);return o};
-  ex(sh(w/2,l/2,-l/2),low,tw,0);const top=sh(w*.62,l/2+.35,-l/2-.1);const hole=new THREE.Path();{const hw=w*.56,fr=l/2+.22,af=-l/2;hole.moveTo(-hw,af);hole.lineTo(-hw,fr-hw*1.2);hole.quadraticCurveTo(-hw,fr,0,fr+.05);hole.quadraticCurveTo(hw,fr,hw,fr-hw*1.2);hole.lineTo(hw,af);hole.closePath()}top.holes.push(hole);ex(top,h-low,tw,low);
-  const ring=(hw,fr,af,d,m,y)=>{const t=sh(hw,fr,af),ho=new THREE.Path();{const hw2=w*.56,fr2=l/2+.22,af2=-l/2;ho.moveTo(-hw2,af2);ho.lineTo(-hw2,fr2-hw2*1.2);ho.quadraticCurveTo(-hw2,fr2,0,fr2+.05);ho.quadraticCurveTo(hw2,fr2,hw2,fr2-hw2*1.2);ho.lineTo(hw2,af2);ho.closePath()}t.holes.push(ho);return ex(t,d,m,y)};
+  // Brückenverkleidung: ringsum geschlossen, oder (p.op) hinten offen zum Wintergarten wie beim Typ VII – dann U-förmig ohne Rückwand
+  const inr=(o,hw,fr,af)=>{o.lineTo(-hw,fr-hw*1.2);o.quadraticCurveTo(-hw,fr,0,fr+.05);o.quadraticCurveTo(hw,fr,hw,fr-hw*1.2);o.lineTo(hw,af)},
+   wall=(hw,fr,af,hi,fi)=>{if(!p.op){const t=sh(hw,fr,af),ho=new THREE.Path();ho.moveTo(-hi,-l/2);inr(ho,hi,fi,-l/2);ho.closePath();t.holes.push(ho);return t}
+    const t=new THREE.Shape();t.moveTo(-hw,af);t.lineTo(-hi,af);inr(t,hi,fi,af);t.lineTo(hw,af);t.lineTo(hw,fr-hw*1.2);t.quadraticCurveTo(hw,fr,0,fr+.05);t.quadraticCurveTo(-hw,fr,-hw,fr-hw*1.2);t.closePath();return t};
+  ex(sh(w/2,l/2,-l/2),low,tw,0);ex(wall(w*.62,l/2+.35,-l/2-.1,w*.56,l/2+.22),h-low,tw,low);
+  // Kranz und Leiste innen minimal enger als die Wand (sonst gleiche Innenkante → Flackern)
+  const ring=(hw,fr,af,d,m,y)=>ex(wall(hw,fr,af,w*.555,l/2+.21),d,m,y);
   ex(sh(w*.6,l/2+.3,-l/2-.08),.1,tw,low-.1);
   ring(w*.68,l/2+.48,-l/2-.14,.07,tw,h-.42);ring(w*.64,l/2+.4,-l/2-.12,.05,C.dark,h-.02);
   ex(sh(w*.55,l/2+.2,-l/2+.02),.05,C.wood,low);
@@ -403,11 +408,13 @@ const BUILD={
  wabo(p,C,g){const w=p.w||1.8;bx(g,w,.15,p.l,C.dark,0,.7,0);for(const x of[-w/2,w/2])bx(g,.12,.7,p.l,C.dark,x,.35,0);const n=Math.max(2,Math.floor(p.l/.75));for(let i=0;i<n;i++){const d=cy(g,.32,.32,w*.82,C.gun,0,1.1,-p.l/2+.4+i*(p.l-.8)/Math.max(1,n-1),10);d.rotation.z=Math.PI/2}}
 };
 // Sehrohr, Antenne und Peilrahmen oben auf dem Turm: Sockel bis hinunter auf den Brückenboden führen
+// Turm: schließt hinten ein Wintergarten an, bleibt die Brücke nach achtern offen (p.op)
+function turmOpen(p,H){if(p.t!=='turm')return p;const zA=p.z+p.l/2;return H.parts.some(q=>q.t==='wintergarten'&&q.z>p.z&&q.z-q.l*.53<zA+.3)?{...p,op:1}:p}
 function floorDrop(p,H){if(!/^(sehrohr|antenne|peilrahmen)$/.test(p.t))return p;const tu=H.parts.find(q=>q.t==='turm'&&Math.abs(p.z-q.z)<=q.l/2+.2&&Math.abs(p.y-(q.y+q.h))<.25);return tu?{...p,dn:+(p.y-(tu.y+tu.h*.66)).toFixed(2)}:p}
 function buildPart(p,H,F,C){
  const root=new THREE.Group();root.userData.pid=p.id;
  if(p.t==='back'){const m=new THREE.Mesh(raisedGeom(F,p.z-p.l/2,p.z+p.l/2,p.h),C.raised);root.add(m);const d=new THREE.Mesh(deckGeom({...F,hw:z=>F.hw(z),top:z=>F.top(z)+p.h},Math.max(p.z-p.l/2,-F.L/2),Math.min(p.z+p.l/2,F.L/2),.03,.96),C.deck);root.add(d);return root}
- const pp=floorDrop(p,H),one=s=>{const g=new THREE.Group();BUILD[p.t](pp,C,g,s);g.rotation.y=-(p.ry||0)*D2R;return g};
+ const pp=turmOpen(floorDrop(p,H),H),one=s=>{const g=new THREE.Group();BUILD[p.t](pp,C,g,s);g.rotation.y=-(p.ry||0)*D2R;return g};
  if(CAT[p.t].sym&&p.sym){const ax=Math.abs(p.x);const a=one(1);a.position.x=ax;const b=one(-1);b.position.x=-ax;root.add(a,b);root.position.set(0,p.y,p.z)}
  else{root.add(one(Math.sign(p.x)||1));root.position.set(p.x,p.y,p.z)}
  return root;
@@ -429,6 +436,6 @@ function stands(H0){const H=autoY(normalize(clone(H0))),F=HF(H),f=t=>H.parts.fin
 function r2(v){return Math.round(v*100)/100}
 // Spieldaten, die die App aus einem Profil braucht (auch für neue Schiffstypen ohne App-Update)
 function info(H0){const H=normalize(clone(H0));return{id:H.id,name:H.name,typ:H.typ,kind:H.kind,brt:H.brt||0,len:H.len,beam:H.beam,fb:H.fb,dr:H.dr,mast:mastTop(autoY(H))||H.mast||0,status:H.status}}
-const api=1,bau='0.8.2';
+const api=1,bau='0.8.3';
 window.WerftBau={api,bau,stands,info,D2R,clamp,sm3,lerp,r1,de,esc,clone,FMT,DIM,CAT,forKind,ICON,TYPES,KIND,BOWS,STERNS,HCOL,SCOL,P,mk,TPL,TYPE_ORDER,subProf,HFu,HF,hexRGB,hullGeom,subHullGeom,deckGeom,raisedGeom,topOf,supportTop,placeY,riders,autoY,mastTop,normalize,nextId,MATC,mats,L2C,bx,rod,V3,cy,BUILD,buildPart,buildShip,disposeTree,L2};
 })();
