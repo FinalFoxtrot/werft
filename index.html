@@ -261,7 +261,7 @@ hr{border:0;border-top:1px solid var(--line);margin:12px 0}
 
 <script src="three.min.js"></script>
 <script>if(typeof THREE==='undefined')document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>')</script>
-<script>window.WERFT_SOLO="1.0.3";document.documentElement.classList.add("solo")</script>
+<script>window.WERFT_SOLO="1.0.4";document.documentElement.classList.add("solo")</script>
 <style>.solo #bAI,.solo #pAI,.solo [data-ok]{display:none!important}</style>
 <script src="werft-bau.js"></script>
 <script>
@@ -356,7 +356,7 @@ function queueSave(){clearTimeout(saveT);setSave('busy','Nicht gespeichert');sav
 function flush(){clearTimeout(saveT);if(dirtyIds.has(cur.id))draft()}
 async function writeShip(H){
  H=clone(H);H.mast=mastTop(H);H.updated=Date.now();
- try{localStorage.setItem('werft-v1-'+H.id,JSON.stringify(H))}catch(e){}
+ try{localStorage.setItem('werft-v1-'+H.id,JSON.stringify(H))}catch(e){if(!db)throw e}
  if(!db){store[H.id]=store[H.id]||{local:1,data:H};store[H.id].data=H;return false}
  await db.doc('profile/'+H.id).set(H);store[H.id]={data:H};return true;
 }
@@ -643,7 +643,7 @@ async function newEmpty(){
 $('newEmpty').onclick=newEmpty;
 $('dupB').onclick=async()=>{const H=clone(cur);H.id='eigen-'+Date.now().toString(36);H.name=(cur.name||'Schiff')+' Kopie';H.status='entwurf';panel('pList',false);if(await openProfile(H.id,H))toast('Kopie angelegt. Speichern nicht vergessen.')};
 let delArm=0;$('delB').onclick=async()=>{if(TYPE_ORDER.includes(cur.id))return;if(Date.now()-delArm>4000){delArm=Date.now();$('delNote').textContent='Nochmal tippen, um „'+cur.name+'“ endgültig zu löschen.';return}
- const id=cur.id;delete store[id];try{localStorage.removeItem('werft-v1-'+id)}catch(e){}dirtyIds.delete(id);if(db){try{await db.doc('profile/'+id).delete()}catch(e){}}dropDraft(id);panel('pList',false);await openProfile('frachter',null,true);toast('Gelöscht')};
+ const id=cur.id;delete store[id];try{localStorage.removeItem('werft-v1-'+id);localStorage.removeItem('werft-foto-'+id)}catch(e){}dirtyIds.delete(id);if(db){try{await db.doc('profile/'+id).delete()}catch(e){}}dropDraft(id);panel('pList',false);await openProfile('frachter',null,true);toast('Gelöscht')};
 
 // Daten
 $('exCur').onclick=()=>{$('exTxt').value=JSON.stringify(expData(false),null,1)};
